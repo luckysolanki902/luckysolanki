@@ -42,7 +42,7 @@
 .sceneFloor { position:absolute; bottom:0; height:24px; width:100%; border-top:4px solid #859275; background:repeating-linear-gradient(90deg,#354b3c 0 30px,#253929 30px 33px); }
 .sceneBoy { position:absolute; bottom:19px; left:50%; margin-left:-72px; width:144px; height:144px; background:url('/game/arcade/boy.png'); background-size:800% 300%; image-rendering:pixelated; }
 .sceneIdle { animation:idlePortrait 1.12s steps(1) infinite; }
-.sceneDefeat { animation:defeatPortrait .9s steps(1) forwards; }
+.sceneDefeat { background-position:14.2857% 100%; animation:defeatPortrait .9s steps(1) forwards; }
 .sceneCaption { position:absolute; left:14px; top:14px; font:9px monospace; color:#93aaad; letter-spacing:1px; }
 .fallenTask { position:absolute; bottom:24px; left:calc(50% + 30px); width:64px; height:44px; border:3px solid #a87759; background:#6d4938; color:#cfb68d; transform:rotate(12deg); font:10px/38px monospace; text-align:center; animation:taskCrash .4s ease-in; }
 .ghost { position:absolute; top:82px; left:51%; color:#cfe5d4; font:30px monospace; animation:ghostRise 2.6s ease-out infinite; }
@@ -177,4 +177,285 @@
   .taskMeta>span:last-child{font-weight:500;}
   .subtasks{margin-top:1.3cqw;gap:.8cqw;}
   .subtasks b{width:1.9cqw;height:1.9cqw;font-size:1.4cqw;border-width:1px;border-radius:2px;}
+}
+
+/* Keep lane identity visible from the column header down to the board. */
+.overlay {
+  --arcade-ink: #eff5ff;
+  --arcade-muted: #a9bbd3;
+  --arcade-line: #3c5270;
+  --arcade-mint: #a0efd9;
+  --arcade-amber: #ffdb91;
+  background: radial-gradient(ellipse at 50% 0%, #26324b, #121b2d 62%, #0c1423);
+  color: var(--arcade-ink);
+}
+.header { border-color: var(--arcade-line); }
+.header strong { color: var(--arcade-ink); }
+.header strong span { color: var(--arcade-mint); }
+.header .exitControl, .header .pauseControl {
+  background: #1c2a40;
+  border: 1px solid var(--arcade-line);
+}
+.header button > span, .header button small { color: #c5d6ea; }
+.header button:hover { background: #293d59; }
+.scores small { color: var(--arcade-muted); }
+.scores b { color: var(--arcade-ink); }
+.scores > span:nth-child(3) b { color: var(--arcade-amber); }
+.overlay button:focus-visible { outline-color: var(--arcade-mint); }
+.boardShell {
+  border-color: #4d6687;
+  background: #152136;
+  box-shadow: 0 12px 34px #060b17a0;
+}
+.pressureHud {
+  background: #1b2b45;
+  border-color: var(--arcade-line);
+  color: #dce7f6;
+}
+.pressureHud b { color: var(--arcade-mint); }
+.pressureHud[data-pressure="rising"] b { color: var(--arcade-amber); }
+.pressureHud[data-pressure="critical"] { background: #482c38; }
+.pressureHud[data-pressure="critical"] b { color: #ffb7aa; }
+.pressureHud > span { color: var(--arcade-mint); }
+.pressureHud meter::-webkit-meter-bar { background: #111c2f; border-color: #536e8f; border-radius: 3px; }
+.pressureHud meter::-webkit-meter-optimum-value { background: #75d9bd; }
+.pressureHud meter::-webkit-meter-suboptimum-value { background: #ffc16f; }
+.pressureHud meter::-webkit-meter-even-less-good-value { background: #fb8e83; }
+.columns { border-color: var(--arcade-line); }
+.columns > div { border-color: var(--arcade-line); }
+.columns > div:nth-child(1) { background: #342f3d; }
+.columns > div:nth-child(2) { background: #302d49; }
+.columns > div:nth-child(3) { background: #263956; }
+.columns > div:nth-child(4) { background: #1d3b42; }
+.columns small { color: #c4d2e6; }
+.columns .dot { flex: none; }
+.arena {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 31px, #accbf00b 31px 32px),
+    linear-gradient(90deg, #c4957b11 0 25%, #b39fef10 25% 50%, #82acff14 50% 75%, #55ce9f11 75%),
+    linear-gradient(#192337, #1a273d);
+}
+.laneLines {
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #7896bb55 calc(25% - 1px) 25%);
+}
+.floor {
+  border-color: #7396b6;
+  background: repeating-linear-gradient(90deg, #334662 0 32px, #26374f 32px 35px);
+  box-shadow: inset 0 4px #101d30, inset 0 6px #4b6588;
+}
+.task {
+  background: linear-gradient(145deg, #374964, #263650);
+  border-color: #667e9f;
+  box-shadow: 0 3px #0b1424b5;
+  color: #f4f7ff;
+}
+.task.overdue { background: linear-gradient(145deg, #684743, #493340); border-color: #eb9a79; }
+.taskMeta { color: #c4d2e6; }
+.overdue .taskMeta { color: #ffcead; }
+.subtasks .checked { background: #88dbbe; border-color: #88dbbe; color: #102c36; }
+.warning {
+  padding-block: 3px;
+  background: #482d36e8;
+  border-block: 1px solid #c28162;
+  color: #ffdb9e;
+}
+.tutorialDialogue {
+  border: 1px solid #7896bc;
+  border-radius: 12px;
+  background: #202e46;
+  box-shadow: 0 16px 40px #0911209c;
+  color: #edf4ff;
+}
+.tutorialPortrait { background-color: #354a63; border-color: #7590b2; border-radius: 5px; }
+.tutorialWords > span { color: var(--arcade-mint); }
+.tutorialWords small { color: var(--arcade-muted); }
+.tutorialWords p { color: #e4edfa; }
+.tutorialWords button {
+  background: #a2e3d4;
+  border-color: #b8f1e3;
+  color: #162b3b;
+  font-weight: 700;
+}
+.tutorialDialogue .tutorialClose { min-width: 32px; color: #e4edfa; }
+.key { color: #f5faff; background: #334967; border-color: #7791b0; }
+.gamePanel { border-color: #7895bc; background: #1d2a41; box-shadow: 0 0 0 3px #0c172a, 0 14px 40px #060b18ac; }
+.gamePanel h2 { color: var(--arcade-ink); }
+.gamePanel p, .panelFootnote { color: #bfcee2; }
+.runStats { border-color: var(--arcade-line); }
+.panelActions button:last-child { background: #a2e3d4; border-color: #b8f1e3; color: #162b3b; }
+@media (max-width: 700px), (pointer: coarse) {
+  .moveSlider { background: #182942; border-color: #597797; }
+  .moveSlider::before { background: #3e5a7b; }
+  .sliderHint { color: #a6bddb; }
+  .sliderThumb { background: #d5e5f5; border-color: #9ab7d6; }
+  .sliderThumb i { background: #667f9f; }
+  .sliderThumbActive { background: #a2e3d4; border-color: #77cdb9; }
+  .sliderThumbActive i { background: #34645f; }
+  .touchControls .fireBtn {
+    color: #25202a;
+    background: radial-gradient(circle at 38% 30%, #fff1b8, #f0bc71);
+    border-color: #ffe8a6;
+  }
+}
+
+/* The controls and outcome take priority over the character vignette. */
+.scrim {
+  position: fixed;
+  display: flex;
+  overflow: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: #09131fe0;
+}
+.gamePanel {
+  --panel-accent: #a2e3d4;
+  --panel-tint: #66b6aa35;
+  display: grid;
+  grid-template-columns: minmax(128px, 29%) minmax(0, 1fr);
+  width: min(624px, 100%);
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid #526d8c;
+  border-radius: 16px;
+  background: #1b2a40;
+  box-shadow: 0 18px 55px #040a15bf;
+}
+.defeatPanel {
+  --panel-accent: #ffcc9b;
+  --panel-tint: #d4884c29;
+}
+.panelScene {
+  height: auto;
+  min-height: 172px;
+  border: 0;
+  border-right: 1px solid #36516d;
+  background:
+    radial-gradient(ellipse at 50% 78%, var(--panel-tint), transparent 67%),
+    repeating-linear-gradient(0deg, transparent 0 24px, #9fbfe30d 24px 25px),
+    #122037;
+}
+.sceneFloor {
+  height: 20px;
+  border-top: 2px solid #6784a4;
+  background: repeating-linear-gradient(90deg, #2f435e 0 26px, #26374f 26px 29px);
+}
+.sceneBoy { bottom: 12px; }
+.fallenTask {
+  bottom: 20px;
+  left: calc(50% + 22px);
+  width: 43px;
+  height: 30px;
+  border: 2px solid #d99e79;
+  border-radius: 3px;
+  background: #735146;
+  color: #ffe0b7;
+  font: 8px/26px monospace;
+}
+.ghost { top: auto; bottom: 71px; left: 55%; color: var(--panel-accent); }
+.panelContent { padding: clamp(16px, 3vw, 28px); }
+.panelEyebrow {
+  display: inline-block;
+  color: var(--panel-accent);
+  font: 700 10px/1.3 monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.gamePanel h2 {
+  margin: 5px 0 0;
+  font: 650 clamp(24px, 4vw, 32px)/1.1 var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+.gamePanel p {
+  margin: 8px 0 0;
+  max-width: 42ch;
+  font: 13px/1.5 var(--font-inter), system-ui, sans-serif;
+}
+.runStats {
+  gap: 6px;
+  padding: 0;
+  margin: 16px 0;
+  border: 0;
+}
+.runStats > div, .runStats > div:last-child {
+  min-width: 0;
+  padding: 8px 4px;
+  border: 1px solid #3a526e;
+  border-radius: 6px;
+  background: #142239;
+}
+.runStats dt {
+  color: #a8bbd5;
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.runStats dd {
+  margin: 4px 0 0;
+  color: var(--arcade-ink);
+  font: 700 clamp(16px, 3.2vw, 22px)/1.1 var(--font-inter), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.runStats > div:first-child dd { color: var(--panel-accent); }
+.menuSettings { margin: 0 0 14px; }
+.menuSettings .iconControls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.menuSettings .iconBtn {
+  width: 100%;
+  min-height: 46px;
+  gap: 3px;
+  padding: 5px 2px;
+  border: 1px solid #435d7c;
+  border-radius: 6px;
+  background: #20304a;
+  color: #cfdbec;
+  box-shadow: none;
+}
+.menuSettings .iconBtn small {
+  color: #bdd0e7;
+  font-size: 9px;
+  letter-spacing: 0;
+}
+.menuSettings .iconBtn.iconOn {
+  background: #233b46;
+  border-color: #6ca99e;
+  color: #bce8df;
+}
+.controlsHelp { margin-top: 7px; background: #142239; border-color: #435d7c; }
+.panelActions { gap: 7px; }
+.panelActions button {
+  min-width: 0;
+  padding: 8px 5px;
+  border: 1px solid #536e90;
+  border-radius: 7px;
+  background: #273b55;
+  color: var(--arcade-ink);
+  box-shadow: none;
+  font: 650 12px/1.2 var(--font-inter), system-ui, sans-serif;
+}
+.panelActions button:last-child {
+  border-color: var(--panel-accent);
+  background: var(--panel-accent);
+  color: #14263b;
+  box-shadow: none;
+}
+.panelActions button:hover { filter: brightness(1.13); }
+.panelActions button:focus-visible { outline-color: var(--panel-accent); }
+@media (max-width: 520px) {
+  .gamePanel { display: block; }
+  .panelScene {
+    height: 94px;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid #36516d;
+  }
+  .sceneBoy { transform: scale(.68); transform-origin: center bottom; }
+  .ghost { bottom: 50px; font-size: 23px; }
+}
+@media (max-height: 440px) and (max-width: 520px) {
+  .panelScene { height: 58px; }
+  .sceneBoy { transform: scale(.48); }
 }

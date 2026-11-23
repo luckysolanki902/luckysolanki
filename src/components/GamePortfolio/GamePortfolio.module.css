@@ -2321,3 +2321,17 @@
 .app.compact { border-color:#41443c; border-radius:5px; box-shadow:0 16px 40px #0003; }
 .compact .footer { background:#20251f; border-top:1px solid #4d5142; }
 .compact .viewport { overflow-anchor:none; }
+
+.actor[data-room-size="small"] .sprite { scale: .5; }
+.actor[data-room-size="full"] .sprite {
+  animation: mushroomGrowth .45s ease-out both;
+}
+@keyframes mushroomGrowth {
+  0% { scale: .5; }
+  38% { scale: .85 1.09; }
+  68% { scale: 1.04 .96; }
+  100% { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .actor[data-room-size="full"] .sprite { animation: none; }
+}

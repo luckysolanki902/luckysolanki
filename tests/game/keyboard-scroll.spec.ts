@@ -13,9 +13,9 @@ test('held Space and arrows never scroll the focused room; leaving releases move
  const actor=page.getByLabel('Lucky’s playable character');const first=await actor.evaluate(el=>getComputedStyle(el).transform);
  await page.waitForTimeout(250);expect(await actor.evaluate(el=>getComputedStyle(el).transform)).toBe(first);await page.keyboard.up('ArrowLeft');
 });
-test('Space still scrolls normally outside the room and dismissing dialogue restores game focus',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'Jump to hit the laptop bonus block'}).click();
- await page.getByRole('button',{name:'Dismiss room guide'}).click();await expect(page.getByLabel('Interactive room',{exact:true})).toBeFocused();
+test('Space still scrolls normally outside the room and block interaction restores game focus',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Jump to hit the mushroom bonus block'}).click();
+ await expect(page.getByLabel('Interactive room',{exact:true})).toBeFocused();
  await page.evaluate(()=>{(document.activeElement as HTMLElement).blur();window.scrollTo(0,0)});
  await page.keyboard.press('Space');await page.waitForTimeout(400);expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(0);
 });

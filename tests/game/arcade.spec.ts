@@ -35,16 +35,15 @@ test('projectiles do not pierce multiple tasks and grounded obstacles can be cle
 test('assets decode and room pipe opens an accessible full-viewport game',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await page.goto('/');
  await expect(page.getByRole('button',{name:'Turn background music off'})).toBeVisible();
- await page.getByRole('button',{name:'Jump to hit the laptop bonus block'}).click();
- await expect(page.getByRole('button',{name:'Jump to hit the laptop bonus block'})).toBeDisabled();
- await page.getByRole('button',{name:'Dismiss room guide'}).click();
+ await page.getByRole('button',{name:'Jump to hit the mushroom bonus block'}).click();
+ await expect(page.getByRole('button',{name:'Jump to hit the mushroom bonus block'})).toBeDisabled();
  await expect(page.getByRole('button',{name:'Enter green pipe arcade'})).toBeVisible({timeout:10000});
  await page.getByRole('button',{name:'Enter green pipe arcade'}).click();
  const dialog=page.getByRole('dialog',{name:'Ship it task arcade'});await expect(dialog).toBeVisible();
  await expect(page.getByRole('complementary',{name:'Play tip'})).toBeVisible();
 await expect(page.locator('#task-arena')).toHaveAttribute('data-mode','playing');
  await page.keyboard.down('Space');await page.waitForTimeout(400);await page.keyboard.up('Space');
- await page.getByRole('button',{name:'Pause',exact:true}).click();await expect(page.getByRole('heading',{name:'Paused.'})).toBeVisible();
+ await page.getByRole('button',{name:'Game menu',exact:true}).click();await expect(page.getByRole('heading',{name:'Paused.'})).toBeVisible();
  await page.getByRole('button',{name:'Back to portfolio',exact:true}).click();await expect(dialog).toHaveCount(0);
  expect(await page.evaluate(()=>document.body.style.overflow)).not.toBe('hidden');
 });
@@ -54,6 +53,7 @@ test('falling task ends a run, restart clears it, and exit is always reachable',
  await page.clock.install();await page.setViewportSize({width:1280,height:900});await page.goto('/');
  await expect(page.getByRole('button',{name:'Enter green pipe arcade'})).toBeVisible();
  await page.getByRole('button',{name:'Enter green pipe arcade'}).click();await page.clock.runFor(1000);
+ await page.getByRole('button',{name:'Got it ▸'}).click();
  await page.clock.runFor(6000);
  const arena=await page.locator('#task-arena').boundingBox();
  const task=await page.locator('#task-arena [aria-label*="subtasks done"]').first().boundingBox();
@@ -61,7 +61,7 @@ test('falling task ends a run, restart clears it, and exit is always reachable',
  const key=target<375?'ArrowLeft':'ArrowRight';await page.keyboard.down(key);await page.clock.runFor(Math.abs(target-375)/300*1000);await page.keyboard.up(key);
  await page.clock.runFor(23000);
  await expect(page.getByRole('heading',{name:'Too much on your plate.'})).toBeVisible();
- await expect(page.getByRole('button',{name:'← Portfolio',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Back to portfolio',exact:true})).toBeVisible();
  await page.screenshot({path:'output/design/arcade/game-over.png'});
  await page.getByRole('button',{name:'Try again ↻'}).click();await expect(page.locator('#task-arena')).toHaveAttribute('data-mode','playing');
  await expect(page.locator('#task-arena')).toHaveAttribute('data-score','0');

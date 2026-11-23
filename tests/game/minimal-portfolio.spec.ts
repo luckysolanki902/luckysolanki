@@ -40,7 +40,7 @@ test('mobile sections remain in flow and keyboard play is scoped to room',async(
   await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('navigation',{name:'Portfolio navigation'}).getByRole('link',{name:'Contact',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Have something in mind?'})).toBeInViewport();
+  await expect(page.getByRole('heading',{name:'Let’s build the next thing.'})).toBeInViewport();
   await page.goto('/');
   const actor=page.getByLabel('Lucky’s playable character');
   const before=await actor.getAttribute('style');

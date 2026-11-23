@@ -12,7 +12,15 @@ test('collapsing stacks wait before dropping',()=>{
 test('themes, logos, reviews and short origin render',async({page})=>{
  await page.emulateMedia({colorScheme:'dark'});await page.goto('/');
  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
- await expect(page.getByText('Piyush Tiwari',{exact:true})).toBeVisible();
+ const review = page.getByRole('button', { name: 'Read full testimonial from Piyush Tiwari' });
+ await review.click();
+ const quote = page.getByRole('dialog', { name: 'Piyush Tiwari' });
+ await expect(quote).toContainText('practical solutions');
+ await page.keyboard.press('Escape');
+ await expect(quote).toBeHidden();
+ await expect(review).toBeFocused();
+ await expect(page.locator('#work details[open]')).toHaveCount(0);
+ await page.locator('#work summary').first().click();
  await expect(page.getByAltText('Blitzit 3.0 task board with sample tasks')).toBeVisible();
  await page.locator('#work').scrollIntoViewIfNeeded();await page.screenshot({path:'output/design/implemented/work-expanded.png'});
  await page.emulateMedia({colorScheme:'light'});await page.emulateMedia({colorScheme:'dark'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/stories/journey');

@@ -82,9 +82,8 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   const [sound, setSound] = useState(true);
   const [music, setMusic] = useState(true);
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  const [roomGrown, setRoomGrown] = useState(false);
   const arcadeOpenRef = useRef(false);
-  const dialogueOpenRef = useRef(false);
-  useEffect(()=>{const update=(e:Event)=>{dialogueOpenRef.current=Boolean((e as CustomEvent).detail);keys.current.clear();};window.addEventListener("room-dialogue",update);return()=>window.removeEventListener("room-dialogue",update);},[]);
   const [roomAudio, setRoomAudio] = useState<RoomAudio | null>(null);
   const [ready, setReady] = useState(false);
   const readyRef = useRef(false);
@@ -103,6 +102,16 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   const pending = useRef<Destination | null>(null);
   const motion = useRef(newCharacter());
   const getRoomCharacter = useCallback(() => motion.current, []);
+  const growRoomCharacter = useCallback(() => setRoomGrown(true), []);
+  const moveRoomCharacter = useCallback((x: number, instant = false) => {
+    keys.current.clear();
+    pending.current = null;
+    target.current = instant ? null : x;
+    if (instant) {
+      motion.current.x = x;
+      motion.current.vx = 0;
+    }
+  }, []);
   const geometry = useRef({ width: 1440, height: 810, scale: 1, offset: 0 });
   const keys = useRef(new Set<string>());
   const currentFrame = useRef(-1);
@@ -420,7 +429,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       const geo = geometry.current;
       const active =
         phaseRef.current === "room" || phaseRef.current === "walking";
-      if (readyRef.current && active && !document.hidden && !arcadeOpenRef.current && !dialogueOpenRef.current) {
+      if (readyRef.current && active && !document.hidden && !arcadeOpenRef.current) {
         accumulator = Math.min(accumulator + elapsed, 0.05);
         while (accumulator >= STEP) {
           const direction =
@@ -541,7 +550,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     };
     const keyDown = (event: KeyboardEvent) => {
       if (event.key === "Tab") { ownsKeyboard = false; clearKeys(); return; }
-      if (!readyRef.current || arcadeOpenRef.current || dialogueOpenRef.current) return;
+      if (!readyRef.current || arcadeOpenRef.current) return;
       const focused = element.contains(document.activeElement);
       const focusDropped = document.activeElement === document.body;
       const rect = element.getBoundingClientRect();
@@ -747,7 +756,8 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
               else target.current = x;
             }}
           >
-            {compact && ready && <RoomAdventure getCharacter={getRoomCharacter} audio={roomAudio} onEnter={enterArcade} suspended={arcadeOpen}/>}
+            {compact && ready && <RoomAdventure getCharacter={getRoomCharacter} audio={roomAudio} onEnter={enterArcade} onGrow={growRoomCharacter}
+              onMoveTo={moveRoomCharacter} suspended={arcadeOpen} reduced={reduced}/>}
             {periods.map((p) => (
               <div
                 key={p}
@@ -770,6 +780,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
               }}
               ref={actorEl}
               aria-label="Lucky’s playable character"
+              data-room-size={compact ? (roomGrown ? "full" : "small") : undefined}
             >
               <div
                 ref={spriteEl}

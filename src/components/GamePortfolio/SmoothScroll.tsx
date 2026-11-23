@@ -19,6 +19,7 @@ export function SmoothScroll() {
       const target = id && document.getElementById(id);
       if (!target) return;
       event.preventDefault();
+      if (anchor.classList.contains("skip-link")) target.focus({ preventScroll: true });
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const marginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
       const top = target.getBoundingClientRect().top + window.scrollY - marginTop;
