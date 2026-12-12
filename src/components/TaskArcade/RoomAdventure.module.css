@@ -121,3 +121,11 @@
 @media (prefers-reduced-motion: reduce) {
   .fragments, .mushroom[data-dropping="true"] { animation: none; }
 }
+
+/* Keep keyboard and touch affordances available while the room is played. */
+@media (hover: hover) and (pointer: fine) {
+  .bricks, .pipe > span { transition: opacity .16s; }
+  :global(#playable-room):not(:hover):not(:focus-within) :is(.bricks, .pipe > span) {
+    opacity: 0;
+  }
+}

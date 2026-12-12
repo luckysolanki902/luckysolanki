@@ -17,21 +17,56 @@ test('portfolio navigation scrolls, work expands inline, and room stays compact'
   await expect(page.locator('#playable-room')).toHaveAttribute('data-phase','room');
 });
 
-test('stack selection, room marker scrolling, and sound settings work',async({page})=>{
+test('stack selection and a single persistent audio toggle work',async({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:'PostgreSQL',exact:true}).click();
   await expect(page.locator('#skill-description')).toContainText('AutoRemov');
   for (const img of await page.locator('[aria-label="Technology skills"] img').all()) {
     expect(await img.evaluate((el:HTMLImageElement)=>el.complete && el.naturalWidth>0)).toBe(true);
   }
-  await page.getByRole('navigation',{name:'Room shortcuts'}).getByRole('link',{name:'Skills',exact:true}).click();
-  await expect(page).toHaveURL(/#skills$/);
-  await expect(page.getByRole('heading',{name:'Tech I work with.'})).toBeInViewport();
-  await expect(page.getByRole('button',{name:'Turn background music off'})).toBeVisible();
-  await page.getByRole('button',{name:'Turn interaction sounds off'}).click();
+  const audio = page.getByRole('button', {name:'Music and sound effects'});
+  await expect(audio).toHaveAttribute('aria-pressed','true');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('lucky-audio')!));
+  await audio.click();
+  expect(await saved()).toEqual({sound:false, music:false});
   await page.reload();
-  await expect(page.getByRole('button',{name:'Turn background music off'})).toHaveAttribute('aria-pressed','true');
-  await expect(page.getByRole('button',{name:'Turn interaction sounds on'})).toHaveAttribute('aria-pressed','false');
+  await expect(audio).toHaveAttribute('aria-pressed','false');
+  await audio.click();
+  expect(await saved()).toEqual({sound:true, music:true});
+  await expect(audio).toHaveAttribute('aria-pressed','true');
+});
+
+test.use({timezoneId: 'UTC'});
+
+test('the clock sets the room and page together until the visitor chooses a mode', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-13T06:55:00Z'));
+  await page.goto('/');
+  const theme = page.locator('html');
+  const room = page.locator('#playable-room');
+  await expect(theme).toHaveAttribute('data-theme', 'dark');
+  await expect(room).toHaveAttribute('data-period', 'night');
+  await page.clock.setFixedTime(new Date('2026-12-13T07:00:00Z'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(theme).toHaveAttribute('data-theme', 'light');
+  await expect(room).toHaveAttribute('data-period', 'day');
+  await page.getByRole('navigation', {name:'Portfolio navigation'}).getByRole('button', {name:'Switch to night mode'}).click();
+  await page.reload();
+  await expect(theme).toHaveAttribute('data-theme', 'dark');
+  await expect(room).toHaveAttribute('data-period', 'night');
+});
+
+test('cursor glow is decorative, tracks the pointer and respects reduced motion', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
+  const glow = page.locator('[class*="cursorGlow"]');
+  await page.mouse.move(260, 230);
+  await expect(glow).toHaveAttribute('data-visible', '');
+  await expect(glow).toHaveCSS('pointer-events','none');
+  await page.mouse.down();
+  expect(await glow.evaluate(el => el.getAnimations({subtree:true}).some(a => a.effect?.getTiming().duration === 340))).toBe(true);
+  await page.mouse.up();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(glow).toBeHidden();
 });
 
 test('mobile sections remain in flow and keyboard play is scoped to room',async({page})=>{

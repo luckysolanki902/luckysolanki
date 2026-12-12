@@ -1,11 +1,12 @@
 import { ReviewQuote } from "./ReviewQuote";
 import { ProjectShowcase } from "./ProjectShowcase";
+import { CursorGlow } from "./CursorGlow";
 import { ThemeControl } from "./ThemeControl";
 import { GithubActivity } from "./GithubActivity";
 import type { PublicTestimonial } from "@/lib/testimonials";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Github, Mail, FileText, Linkedin } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Github, Mail } from "lucide-react";
 import { GamePortfolio } from "./GamePortfolio";
 import { SmoothScroll } from "./SmoothScroll";
 import { TechStack } from "./TechStack";
@@ -22,32 +23,21 @@ function XLogo({ size = 18 }: { size?: number }) {
 export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimonial[] }) {
   return <div className={styles.site}>
     <SmoothScroll/>
+    <CursorGlow/>
     <header className={styles.nav}>
-      <a href="#home" className={styles.brand}>ls<span>·</span></a>
-      <nav aria-label="Portfolio navigation">{["Work", "Skills", "Projects", "Notes", "Contact"].map(label => <a key={label} href={`#${label.toLowerCase()}`}>{label}</a>)}</nav>
-      <ThemeControl/>
-      <a href="/resume.pdf" className={styles.resume}>Résumé <ArrowUpRight size={13}/></a>
+      <a href="#home" className={styles.brand} aria-label="Lucky Solanki home">ls<span>·</span></a>
+      <nav aria-label="Portfolio navigation">
+        <ThemeControl/>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
+        <a href="/resume.pdf">Résumé <ArrowUpRight size="1em" aria-hidden="true"/></a>
+      </nav>
     </header>
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <section id="home" className={styles.hero}>
-        <div className={styles.heroContent}>
-          <div className={styles.hello}>
-            <p className={styles.eyebrow}>HELLO, I’M</p>
-            <h1>Lucky Solanki<span>.</span></h1>
-            <p className={styles.lead}>Backend & <span>AI engineer.</span></p>
-            <p className={styles.secondaryRole}>Part-time game developer</p>
-          </div>
-          <div className={styles.heroAside}>
-            <p className={styles.currentWork}><span/> Currently at Blitzit</p>
-            <p className={styles.introduction}>I built Blitzit 3.0’s backend from scratch, including sync across 12 providers and AI actions users can undo.</p>
-            <div className={styles.actions}><Link href="/work/blitzit#brief" prefetch={false}>Read the Blitzit case study <ArrowUpRight size={14}/></Link><a href="/resume.pdf"><FileText size={15}/> Résumé</a><div className={styles.heroSocials}><a href={socials.github} aria-label="Lucky on GitHub"><Github size={18}/></a><a href={socials.linkedin} aria-label="Lucky on LinkedIn"><Linkedin size={18}/></a><a href={socials.x} aria-label="Lucky on X (@luckysolanki902)"><XLogo/></a><a href={`mailto:${socials.email}`} aria-label="Email Lucky"><Mail size={18}/></a></div></div>
-          </div>
-        </div>
-        <div className={styles.hiringStrip}><span><i/> Open to backend & applied AI roles</span><span>Lucknow, India · UTC+5:30</span></div>
-        <div className={styles.room}>
-          <div className={styles.roomLabel}><span><i/> A LITTLE OF WHERE IT STARTED</span><span>01 — THE ROOM</span></div>
-          <GamePortfolio compact/>
-        </div>
+        <h1 aria-label="Lucky Solanki.">Lucky Solanki<span>.</span></h1>
+        <p className={styles.lead}>Backend &amp; AI engineer at Blitzit.</p>
+        <GamePortfolio compact/>
       </section>
       <section id="work" className={styles.section}>
         <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>01 / ENGINEERING IN PRACTICE</span><h2>Work experience.</h2></div></div>

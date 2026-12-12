@@ -2294,33 +2294,51 @@
 
 .skillsDestination { background: linear-gradient(90deg, #b1b99e0d 1px, transparent 1px), linear-gradient(#b1b99e0d 1px, transparent 1px), #f6f0df; background-size: 24px 24px; }
 
-/* The room is an optional, compact illustration within the portfolio. */
-.app.compact { height: 310px; min-height: 0; border-radius: 12px; border: 1px solid #383d37; background: #17202a; }
-.compact .header, .compact .bottomNav, .compact .controls, .compact .ambience > span { display: none; }
-.compact .footer { min-height: 39px; height: 39px; padding: 0 12px; justify-content: flex-end; }
-.compact .ambience { gap: 12px; }
-.compact .ambience button { min-height: 36px; flex-direction: row; gap: 5px; }
-.compact .ambience button > span { display: inline; font-size: 9px; }
-.compact .hotspot { font-size: 21px !important; }
-@media (max-width: 600px) { .app.compact { height: 270px; } }
-
-.compact .hotspot { display:none; }
-.compact .footer { height:44px; min-height:44px; justify-content:space-between; gap:8px; }
-.roomLinks { display:flex; gap:10px; }
-.roomLinks a { min-height:44px; display:flex; align-items:center; font-size:10px; color:#b6c9cb; }
-.compact .ambience { gap:8px; }
-.compact .ambience button { min-height:44px; }
-
-/* A shallow panorama keeps the room a small part of the introduction. */
-.app.compact { height:252px; border-radius:10px; }
-@media(max-width:650px) { .app.compact { height:208px; } }
-.compact .roomLinks { gap:10px; align-items:center; }
-.compact .roomLinks button { color:#c5dda8; font-size:10px; min-height:44px; padding:0; white-space:nowrap; }
-@media(max-width:650px) { .compact .roomLinks a { display:none; } .compact .roomLinks button { font-size:10px; } }
-/* The room reads as a luminous window within the midnight portfolio. */
-.app.compact { border-color:#41443c; border-radius:5px; box-shadow:0 16px 40px #0003; }
-.compact .footer { background:#20251f; border-top:1px solid #4d5142; }
-.compact .viewport { overflow-anchor:none; }
+/* Keep room controls above the scenery without blocking clicks on the floor. */
+.app.compact {
+  height: auto;
+  aspect-ratio: 3.53;
+  min-height: 240px;
+  border-radius: clamp(10px, 1vw, 15px);
+  background: #17202a;
+}
+.compact .header, .compact .bottomNav, .compact .controls,
+.compact .ambience > span, .compact .hotspot { display: none; }
+.compact .viewport { overflow-anchor: none; background: transparent; }
+.compact .footer {
+  position: absolute;
+  inset: auto 0 0;
+  justify-content: space-between;
+  min-height: 0;
+  padding: clamp(8px, 1.15vw, 18px);
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.compact .footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: #fff;
+  background: rgb(12 12 12 / 76%);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+.compact .footer .playArcade {
+  gap: 9px;
+  padding: 0 15px;
+  border-radius: 10px;
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 500;
+}
+.compact .footer .ambience button {
+  border-radius: 50%;
+  width: 44px;
+  background: rgb(12 12 12 / 56%);
+}
+.compact .footer button:is(:hover, :focus-visible) { background: #111e; }
+.compact .footer button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 
 .actor[data-room-size="small"] .sprite { scale: .5; }
 .actor[data-room-size="full"] .sprite {

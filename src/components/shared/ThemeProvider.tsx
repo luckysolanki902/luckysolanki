@@ -1,15 +1,27 @@
 "use client";
 
 import { useEffect } from "react";
+import { localTheme } from "@/lib/theme";
 import { useThemeStore } from "@/store/useThemeStore";
 
-// Light by default; only an explicit toggle changes the theme.
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const theme = useThemeStore((state) => state.theme);
-
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
+    const apply = () => {
+      const { theme, userOverride } = useThemeStore.getState();
+      const next = userOverride ? theme : localTheme();
+      document.documentElement.dataset.theme = next;
+      if (theme !== next) useThemeStore.setState({ theme: next });
+    };
+    apply();
+    const unsubscribe = useThemeStore.subscribe(apply);
+    const timer = setInterval(apply, 30_000);
+    document.addEventListener("visibilitychange", apply);
+    return () => {
+      unsubscribe();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", apply);
+    };
+  }, []);
 
   return <>{children}</>;
 }

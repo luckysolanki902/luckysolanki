@@ -34,7 +34,7 @@ test('projectiles do not pierce multiple tasks and grounded obstacles can be cle
 });
 test('assets decode and room pipe opens an accessible full-viewport game',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await page.goto('/');
- await expect(page.getByRole('button',{name:'Turn background music off'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Music and sound effects'})).toBeVisible();
  await page.getByRole('button',{name:'Jump to hit the mushroom bonus block'}).click();
  await expect(page.getByRole('button',{name:'Jump to hit the mushroom bonus block'})).toBeDisabled();
  await expect(page.getByRole('button',{name:'Enter green pipe arcade'})).toBeVisible({timeout:10000});
@@ -125,16 +125,22 @@ test('a moving jump clears an entire grounded task',()=>{
  expect(s.player.x).toBeGreaterThan(t.x+t.w+20);expect(s.dead).toBe(false);
 });
 
-test('manager sprite and mid-screen encounter render on desktop and touch layouts',async({page})=>{
+test.describe('Arcade on touch devices', () => {
+ test.use({ hasTouch: true });
+ test('manager sprite and mid-screen encounter render on desktop and touch layouts',async({page})=>{
  test.setTimeout(60000);await page.clock.install();await page.setViewportSize({width:1440,height:1000});await page.goto('/');
  await page.getByRole('button',{name:'Enter green pipe arcade'}).click();await page.clock.runFor(1000);
+ // Keep the run from advancing during screenshots and viewport changes.
+ await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)));
+ await page.getByRole('button',{name:'Got it ▸'}).click();
  await page.keyboard.down('ArrowRight');await page.clock.runFor(1750);await page.keyboard.up('ArrowRight');
  await page.clock.runFor(12500);
  await expect(page.locator('[aria-label^="Recurring manager,"]')).toBeVisible();
  await page.screenshot({path:'output/design/arcade/manager-desktop.png'});
  await page.setViewportSize({width:390,height:844});
- await expect(page.getByRole('button',{name:'Fire code',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Send code',exact:true})).toBeVisible();
  await page.screenshot({path:'output/design/arcade/manager-mobile.png'});
+ });
 });
 
 test('clearing the bottom of an overdue stack releases and re-stacks every card',()=>{

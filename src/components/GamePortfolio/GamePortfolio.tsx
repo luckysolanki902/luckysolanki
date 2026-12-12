@@ -24,7 +24,7 @@ import {
   Sun,
   Sunrise,
   Sunset,
-  Music2,
+  Gamepad2,
   Volume2,
   VolumeX,
   Play,
@@ -55,6 +55,7 @@ import {
 } from "./character";
 import styles from "./GamePortfolio.module.css";
 import { Skills } from "./Skills";
+import { useThemeStore } from "@/store/useThemeStore";
 import { RoomAudio } from "./audio";
 import { TaskArcade } from "../TaskArcade/TaskArcade";
 import { RoomAdventure } from "../TaskArcade/RoomAdventure";
@@ -73,14 +74,16 @@ const periodNames = {
 const periodIcons = { dawn: Sunrise, day: Sun, sunset: Sunset, night: Moon };
 
 export function GamePortfolio({ compact = false }: { compact?: boolean }) {
-  const [period, setPeriod] = useState<Period>("day");
+  const theme = useThemeStore(state => state.theme);
+  const [localPeriod, setLocalPeriod] = useState<Period>("day");
+  const period = compact ? (theme === "dark" ? "night" : "day") : localPeriod;
+  const startX = compact ? 996 : 1120;
   const [clock, setClock] = useState("");
   const [started, setStarted] = useState(false);
   const [phase, setPhase] = useState<Phase>("room");
   const [section, setSection] = useState<Destination>("work");
   const [reduced, setReduced] = useState(false);
-  const [sound, setSound] = useState(true);
-  const [music, setMusic] = useState(true);
+  const [audioEnabled, setAudioEnabled] = useState(true);
   const [arcadeOpen, setArcadeOpen] = useState(false);
   const [roomGrown, setRoomGrown] = useState(false);
   const arcadeOpenRef = useRef(false);
@@ -100,7 +103,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const target = useRef<number | null>(null);
   const pending = useRef<Destination | null>(null);
-  const motion = useRef(newCharacter());
+  const motion = useRef(newCharacter(startX));
   const getRoomCharacter = useCallback(() => motion.current, []);
   const growRoomCharacter = useCallback(() => setRoomGrown(true), []);
   const moveRoomCharacter = useCallback((x: number, instant = false) => {
@@ -138,18 +141,19 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     setPhase(value);
   }, []);
   const playTone = useCallback(() => { audio.current?.effect("discover"); }, []);
-  const toggleAudio = (kind: "sound" | "music") => {
+  const toggleAudio = () => {
     const engine = audio.current;
     if (!engine) return;
-    engine[kind] = !engine[kind];
-    setSound(engine.sound);
-    setMusic(engine.music);
+    const enabled = !(engine.sound || engine.music);
+    engine.configure({ sound: enabled, music: enabled });
+    setAudioEnabled(enabled);
     try {
       localStorage.setItem("lucky-audio", JSON.stringify({ sound: engine.sound, music: engine.music }));
     } catch { /* Preferences still apply for this visit. */ }
-    engine.unlock();
-    engine.sync();
-    if (kind === "sound" && engine.sound) engine.effect();
+    if (enabled) {
+      engine.unlock();
+      engine.effect();
+    }
   };
   useEffect(() => {
     const engine = new RoomAudio();
@@ -160,11 +164,12 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       engine.music = typeof saved?.music === "boolean" ? saved.music : true;
     } catch { /* Use defaults if storage is unavailable or invalid. */ }
     const initializeAudio = requestAnimationFrame(() => {
-      setSound(engine.sound);
-      setMusic(engine.music);
+      setAudioEnabled(engine.sound || engine.music);
       setRoomAudio(engine);
     });
-    const unlock = () => engine.unlock();
+    const unlock = (event: Event) => {
+      if (!(event.target instanceof Element && event.target.closest("[data-room-audio]"))) engine.unlock();
+    };
     const onScroll = () => {
       if (compact) engine.exploring = (viewport.current?.getBoundingClientRect().bottom ?? 1) < 0;
     };
@@ -336,9 +341,10 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     };
   }, [clearTransition, updatePhase, compact]);
   useEffect(() => {
+    if (compact) return;
     const tick = () => {
       const date = new Date();
-      setPeriod(periodAtHour(date.getHours()));
+      setLocalPeriod(periodAtHour(date.getHours()));
       setClock(
         date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       );
@@ -346,19 +352,21 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     tick();
     const interval = setInterval(tick, 30_000);
     return () => clearInterval(interval);
-  }, []);
+  }, [compact]);
   useEffect(() => {
     reducedRef.current = reduced;
   }, [reduced]);
   useEffect(() => {
     let active = true;
-    const initialPeriod = periodAtHour(new Date().getHours());
+    const initialPeriod = compact
+      ? (document.documentElement.dataset.theme === "dark" ? "night" : "day")
+      : periodAtHour(new Date().getHours());
     const sources = [
       `/game/room-${initialPeriod}.webp`,
       "/game/sprites/boy-v2.png",
     ];
     // Warm other lighting variants without delaying the first playable frame.
-    const deferredRooms = periods
+    const deferredRooms = (compact ? [] : periods)
       .filter((p) => p !== initialPeriod)
       .map((p) => {
         const image = new window.Image();
@@ -397,7 +405,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
         image.src = "";
       });
     };
-  }, []);
+  }, [compact]);
   useEffect(() => {
     if (phase === "open") heading.current?.focus({ preventScroll: true });
   }, [phase, section]);
@@ -412,6 +420,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       geometry.current.scale = Math.max(
         rect.width / WORLD.width,
         rect.height / WORLD.height,
+        compact ? 0.36 : 0,
       );
     };
     resize();
@@ -477,7 +486,9 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
 
       geo.offset = cameraOffset(m.x, geo.scale, geo.width);
       if (worldEl.current) {
-        const verticalOffset = compact ? Math.min(0, geo.height - (WORLD.floor + 25) * geo.scale) : 0;
+        // Leave floor below the sprite for the two overlaid controls.
+        const floorSpace = Math.max(54, geo.height * 0.12);
+        const verticalOffset = compact ? Math.min(0, geo.height - floorSpace - WORLD.floor * geo.scale) : 0;
         worldEl.current.style.transform = `translate(${geo.offset}px, ${verticalOffset}px) scale(${geo.scale})`;
       }
       if (actorEl.current) {
@@ -758,7 +769,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
           >
             {compact && ready && <RoomAdventure getCharacter={getRoomCharacter} audio={roomAudio} onEnter={enterArcade} onGrow={growRoomCharacter}
               onMoveTo={moveRoomCharacter} suspended={arcadeOpen} reduced={reduced}/>}
-            {periods.map((p) => (
+            {(compact ? ["day", "night"] : periods).map((p) => (
               <div
                 key={p}
                 className={`${styles.roomLayer} ${p === period ? styles.visibleLayer : ""}`}
@@ -776,7 +787,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
             <div
               className={styles.actor}
               style={{
-                transform: `translate(${1120 - SPRITES.width / 2}px, ${WORLD.floor - SPRITES.baseline}px)`,
+                transform: `translate(${startX - SPRITES.width / 2}px, ${WORLD.floor - SPRITES.baseline}px)`,
               }}
               ref={actorEl}
               aria-label="Lucky’s playable character"
@@ -1222,7 +1233,12 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       </div>
 
       <footer className={styles.footer}>
-        {compact && <nav className={styles.roomLinks} aria-label="Room shortcuts"><a href="#work">Work</a><a href="#skills">Skills</a><a href="#projects">Projects</a><button onClick={() => window.dispatchEvent(new Event("arcade-guide"))}>Play arcade ↗</button></nav>}
+        {compact && (
+          <button type="button" className={styles.playArcade} disabled={!ready}
+            onClick={() => window.dispatchEvent(new Event("arcade-guide"))}>
+            <Gamepad2 size={21} aria-hidden="true"/> Play arcade
+          </button>
+        )}
         <nav className={styles.bottomNav} aria-label="Room destinations">
           <button onClick={() => navigate("skills")} aria-current={open && section === "skills" ? "page" : undefined}><Wrench size={18} /><span>Skills</span></button>
           <button
@@ -1253,29 +1269,18 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
             {periodNames[period]}
           </span>
           <button
-            onClick={() => toggleAudio("sound")}
-            aria-pressed={sound}
-            aria-label={
-              sound
-                ? "Turn interaction sounds off"
-                : "Turn interaction sounds on"
-            }
+            type="button"
+            data-room-audio
+            onClick={toggleAudio}
+            aria-pressed={audioEnabled}
+            aria-label="Music and sound effects"
+            title={audioEnabled ? "Mute music and sound effects" : "Enable music and sound effects"}
           >
-            {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
-            <span>Sound {sound ? "on" : "off"}</span>
-          </button>
-          <button
-            onClick={() => toggleAudio("music")}
-            aria-pressed={music}
-            aria-label={music ? "Turn background music off" : "Turn background music on"}
-            title={`Background music ${music ? "on" : "off"}`}
-          >
-            <Music2 size={17} />
-            <span>BGM {music ? "on" : "off"}</span>
+            {audioEnabled ? <Volume2 size={19} aria-hidden="true"/> : <VolumeX size={19} aria-hidden="true"/>}
           </button>
         </div>
       </footer>
-      {arcadeOpen && <TaskArcade audio={roomAudio} onExit={() => { arcadeOpenRef.current = false; setArcadeOpen(false); keys.current.clear(); if (roomAudio) { setSound(roomAudio.sound); setMusic(roomAudio.music); } }}/>}
+      {arcadeOpen && <TaskArcade audio={roomAudio} onExit={() => { arcadeOpenRef.current = false; setArcadeOpen(false); keys.current.clear(); if (roomAudio) setAudioEnabled(roomAudio.sound || roomAudio.music); }}/>}
       <div className={styles.srOnly} aria-live="polite">
         {copied
           ? "Email address copied."

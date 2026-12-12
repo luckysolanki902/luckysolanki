@@ -1,3 +1,4 @@
+import { DAY_START, NIGHT_START } from "@/lib/theme";
 import { shareImage, shareAlt } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
@@ -176,13 +177,16 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
+                var hour = new Date().getHours();
+                var theme = hour >= ${DAY_START} && hour < ${NIGHT_START} ? "light" : "dark";
                 try {
                   var stored = JSON.parse(localStorage.getItem('portfolio-theme') || '{}');
-                  // Only use stored theme if user explicitly chose one (userOverride=true)
-                  var theme = (stored.state && stored.state.userOverride && stored.state.theme);
-                  if (theme !== 'dark' && theme !== 'light') theme = 'light';
-                  document.documentElement.setAttribute('data-theme', theme);
+                  var choice = stored?.state;
+                  if (choice?.userOverride === true && (choice.theme === "light" || choice.theme === "dark")) {
+                    theme = choice.theme;
+                  }
                 } catch (e) {}
+                document.documentElement.setAttribute('data-theme', theme);
                 // Signal CSS that JS is active, enables bot-safe animations
                 document.documentElement.classList.add('js');
               })();

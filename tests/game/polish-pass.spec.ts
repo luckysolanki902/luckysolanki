@@ -10,6 +10,7 @@ test('collapsing stacks wait before dropping',()=>{
  expect(top.y).toBeGreaterThan(y);
 });
 test('themes, logos, reviews and short origin render',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-13T12:00:00'));
  await page.emulateMedia({colorScheme:'dark'});await page.goto('/');
  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
  const review = page.getByRole('button', { name: 'Read full testimonial from Piyush Tiwari' });
@@ -44,13 +45,10 @@ test('direct arcade entry and paused conversations preserve board geometry',asyn
 test('audio suspends on page focus loss without changing preferences',async({page})=>{
  await page.addInitScript(()=>{const Native=window.AudioContext;const contexts:AudioContext[]=[];(window as unknown as {audioTest:AudioContext[]}).audioTest=contexts;window.AudioContext=class extends Native{constructor(options?:AudioContextOptions){super(options);contexts.push(this);}};});
  await page.goto('/');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');await page.getByLabel('Interactive room',{exact:true}).click();
- await expect(page.getByRole('button',{name:'Turn background music on'})).toHaveAttribute('aria-pressed','false');
- await expect.poll(()=>page.evaluate(()=>(window as unknown as {audioTest:AudioContext[]}).audioTest.length)).toBe(0);
- await page.getByRole('button',{name:'Turn background music on'}).click();
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {audioTest:AudioContext[]}).audioTest[0]?.state)).toBe('running');
  await page.evaluate(()=>{Object.defineProperty(document,'hasFocus',{configurable:true,value:()=>false});window.dispatchEvent(new Event('blur'));});
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {audioTest:AudioContext[]}).audioTest[0]?.state)).toBe('suspended');
  await page.evaluate(()=>{Object.defineProperty(document,'hasFocus',{configurable:true,value:()=>true});window.dispatchEvent(new Event('focus'));});
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {audioTest:AudioContext[]}).audioTest[0]?.state)).toBe('running');
- await expect(page.getByRole('button',{name:'Turn background music off'})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('button',{name:'Music and sound effects'})).toHaveAttribute('aria-pressed','true');
 });

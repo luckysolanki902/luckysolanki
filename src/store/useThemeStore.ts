@@ -1,10 +1,4 @@
-/* ============================================================
-   THEME STORE, Zustand + localStorage persistence
-   Applied via data-theme attribute on <html>. All color
-   transitions are pure CSS (300ms). Zero re-renders.
-   Default: light. Explicit light/dark choices are remembered.
-   ============================================================ */
-
+import { localTheme } from "@/lib/theme";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
@@ -12,7 +6,7 @@ type Theme = "light" | "dark";
 
 interface ThemeStore {
   theme: Theme;
-  /** true = user explicitly picked a theme; false = use the light default */
+  /** true = user explicitly picked a theme; false = follow local time */
   userOverride: boolean;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
@@ -21,7 +15,7 @@ interface ThemeStore {
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set) => ({
-      theme: "light", // Same default on the server and client
+      theme: "light", // Stable server and hydration snapshot.
       userOverride: false,
       toggleTheme: () =>
         set((state) => ({
@@ -39,7 +33,7 @@ export const useThemeStore = create<ThemeStore>()(
           (saved.theme === "light" || saved.theme === "dark");
         return {
           ...current,
-          theme: explicit ? saved.theme! : "light",
+          theme: explicit ? saved.theme! : localTheme(),
           userOverride: explicit,
         };
       },
