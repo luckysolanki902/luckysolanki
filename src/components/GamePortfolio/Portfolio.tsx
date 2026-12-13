@@ -1,3 +1,4 @@
+import { PlayfulName } from "./PlayfulName";
 import { ReviewQuote } from "./ReviewQuote";
 import { ProjectShowcase } from "./ProjectShowcase";
 import { SideProjects } from "./SideProjects";
@@ -15,20 +16,10 @@ import { experience, socials } from "@/lib/data";
 import { notes } from "@/components/Journal/JournalFrame";
 import styles from "./Portfolio.module.css";
 
-import { Fraunces, DM_Sans } from "next/font/google";
+import { Pixelify_Sans, Geist } from "next/font/google";
 
-const nameFont = Fraunces({ subsets: ["latin"], weight: "500" });
-const menuFont = DM_Sans({ subsets: ["latin"] });
-
-function PerchedCat() {
-  return <svg className={styles.cat} viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
-    <path className={styles.tail} d="M10 18H4v4H2v-5h2v-1h6z"/>
-    <path d="M6 18v-6h2V9h2V5h2v2h2v1h4V7h2V5h2v9h-2v1h-2v3h-4v-2h-2v2z"/>
-    <path className={styles.eyes} fill="var(--canvas)" d="M14 10h2v2h-2zm5 0h2v2h-2z"/>
-    <path className={styles.paw} d="M17 16h4v-1h2v3h-6z"/>
-    <path className={styles.star} d="M28 4h2v3h1v1h3v2h-3v1h-1v3h-2v-3h-1v-1h-3V8h3V7h1z"/>
-  </svg>;
-}
+const nameFont = Pixelify_Sans({ subsets: ["latin"], weight: "500" });
+const menuFont = Geist({ subsets: ["latin"] });
 
 function XLogo({ size = 18 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -60,7 +51,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
     </header>
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <section id="home" className={styles.hero}>
-        <h1 className={nameFont.className} aria-label="Lucky Solanki."><PerchedCat/>Lucky Solanki.</h1>
+        <h1 className={nameFont.className} aria-label="Lucky Solanki."><PlayfulName/></h1>
         <p className={`${styles.lead} ${menuFont.className}`}>Backend &amp; AI engineer at <a href="#work">Blitzit</a></p>
         <GamePortfolio compact/>
       </section>

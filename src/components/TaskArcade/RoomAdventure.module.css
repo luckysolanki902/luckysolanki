@@ -129,3 +129,9 @@
     opacity: 0;
   }
 }
+
+.touchTip { display: none; }
+@media (pointer: coarse), (max-width: 650px), (prefers-reduced-motion: reduce) {
+  .desktopTip { display: none; }
+  .touchTip { display: inline; }
+}

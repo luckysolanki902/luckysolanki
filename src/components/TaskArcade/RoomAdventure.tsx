@@ -36,6 +36,7 @@ export function RoomAdventure({
   const [blocks, setBlocks] = useState(INTACT_BLOCKS);
   const [mushroom, setMushroom] = useState<Mushroom>("hidden");
   const [burst, setBurst] = useState(-1);
+  const [learning, setLearning] = useState(false);
   const [notice, setNotice] = useState("");
   const broken = useRef(INTACT_BLOCKS);
   const mushroomState = useRef<Mushroom>("hidden");
@@ -51,6 +52,34 @@ export function RoomAdventure({
       if (noticeTimer.current) clearTimeout(noticeTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!guideHost) return;
+    const key = "lucky-room-played";
+    try {
+      if (localStorage.getItem(key)) return;
+    } catch { /* Private browsing can disable storage. */ }
+    const show = requestAnimationFrame(() => setLearning(true));
+    const learned = () => {
+      cancelAnimationFrame(show);
+      setLearning(false);
+      try { localStorage.setItem(key, "1"); } catch { /* Session only. */ }
+      cleanup();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.target === guideHost && ["ArrowLeft", "ArrowRight", "ArrowUp", "KeyA", "KeyD", "KeyW"].includes(event.code)) learned();
+    };
+    function cleanup() {
+      cancelAnimationFrame(show);
+      guideHost?.removeEventListener("click", learned);
+      guideHost?.removeEventListener("keydown", onKey);
+      window.removeEventListener("arcade-guide", learned);
+    }
+    guideHost.addEventListener("click", learned);
+    guideHost.addEventListener("keydown", onKey);
+    window.addEventListener("arcade-guide", learned);
+    return cleanup;
+  }, [guideHost]);
 
   const say = useCallback((message: string) => {
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
@@ -197,6 +226,10 @@ export function RoomAdventure({
       <Image unoptimized width={192} height={192} className={styles.shaft} src="/game/arcade/frames/pipe.png" alt=""/>
       <span>↓ Enter</span>
     </button>
-    {!suspended && guideHost && notice && createPortal(<p role="status" className={styles.guide}>{notice}</p>, guideHost)}
+    {!suspended && guideHost && (notice || learning) && createPortal(<p role="status" className={styles.guide}>{notice || <>
+      <strong>This room is playable!</strong><br/>
+      <span className={styles.desktopTip}>Click or use ← → to walk. ↑ to jump.</span>
+      <span className={styles.touchTip}>Tap to walk. Tap a block to hit it.</span>
+    </>}</p>, guideHost)}
   </>;
 }

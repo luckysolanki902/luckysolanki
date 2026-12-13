@@ -1,0 +1,119 @@
+.name {
+  display: inline-block;
+  white-space: pre;
+}
+.origin {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+.cat,
+.ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.cat {
+  transform: translate(0.115em, -0.64em);
+}
+.cat svg {
+  position: absolute;
+  width: 0.49em;
+  max-width: none;
+  left: -0.245em;
+  top: -0.335em;
+  shape-rendering: crispEdges;
+  transform: scaleX(var(--face, 1));
+  transform-origin: 50% 75%;
+}
+.stem {
+  position: relative;
+  display: inline-block;
+  height: 0;
+  width: 0;
+  vertical-align: baseline;
+  -webkit-text-fill-color: transparent;
+}
+.stem::after {
+  content: "";
+  position: absolute;
+  left: 0.05em;
+  top: -0.46em;
+  width: 0.13em;
+  height: 0.46em;
+  background: currentColor;
+}
+.stem::before,
+.ball {
+  content: "";
+  width: 0.13em;
+  height: 0.13em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.stem::before {
+  position: absolute;
+  left: 0.05em;
+  top: -0.645em;
+  box-shadow: 0 0 0 0.015em var(--canvas);
+}
+.name[data-away] .stem::before {
+  background: var(--canvas);
+  border: max(1px, 0.018em) dotted currentColor;
+  box-sizing: border-box;
+}
+.ball {
+  margin: -0.065em;
+  box-shadow: 0 0 0 max(1px, 0.014em) var(--canvas);
+}
+.name:not([data-away]) .ball {
+  display: none;
+}
+.tail {
+  transform-origin: 9px 17px;
+  animation: flick 1.7s steps(5) infinite alternate;
+}
+.eyes {
+  transform-origin: center 11px;
+  animation: blink 3.7s infinite;
+}
+.cat[data-action="play"] .paw {
+  transform-origin: 17px 16px;
+  transform: rotate(-38deg);
+}
+.cat[data-action="leap"] svg {
+  animation: spring 0.52s ease-out;
+}
+@keyframes flick {
+  to {
+    transform: rotate(40deg);
+  }
+}
+@keyframes blink {
+  0%,
+  80%,
+  84%,
+  100% {
+    transform: scaleY(1);
+  }
+  82% {
+    transform: scaleY(0);
+  }
+}
+@keyframes spring {
+  12% {
+    scale: 1.12 0.78;
+  }
+  40% {
+    scale: 0.92 1.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat path,
+  .cat[data-action] svg {
+    animation: none;
+  }
+}

@@ -95,11 +95,45 @@ test('the name stays on one line and the cat respects reduced motion', async ({p
     expect(await name.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
-  const star = name.locator('svg path').last();
-  await expect(star).toHaveCSS('animation-iteration-count','infinite');
+  const tail = name.locator("svg path").first();
+  await expect(tail).toHaveCSS('animation-iteration-count','infinite');
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(star).toHaveCSS('animation-name','none');
+  await expect(tail).toHaveCSS('animation-name','none');
   await page.getByRole('navigation',{name:'Portfolio navigation'}).getByRole('link',{name:'Projects'}).click();
   await expect(page).toHaveURL(/#side-projects$/);
   await expect(page.locator('#side-projects-title')).toBeInViewport();
+});
+
+test('room instructions wait for play and stay dismissed on reload',async({page})=>{
+  await page.goto('/');
+  const tip=page.getByText('This room is playable!');
+  await expect(tip).toBeVisible();
+  const room=page.getByLabel('Interactive room',{exact:true});
+  await room.focus();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(tip).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
+  await expect(tip).toBeHidden();
+});
+test('curved gallery can be swiped, enlarged and navigated with keys',async({page})=>{
+  await page.goto('/#projects');
+  const projects=page.locator('#projects');
+  await expect(projects.locator('h3')).toHaveText('Avana');
+  await expect(projects.getByText(/Freelance ·/)).toBeVisible();
+  const center=projects.getByRole('button',{name:'Enlarge Avana'});
+  await center.scrollIntoViewIfNeeded();
+  const box=(await center.boundingBox())!;
+  await page.mouse.move(box.x+box.width/2,box.y+80);
+  await page.mouse.down();
+  await page.mouse.move(box.x+50,box.y+80,{steps:8});
+  await page.mouse.up();
+  await expect(projects.locator('h3')).toHaveText('AutoRemov');
+  await projects.getByRole('button',{name:'AutoRemov',exact:true}).press('ArrowRight');
+  await expect(projects.getByText(/Founder · 20/)).toBeVisible();
+  await projects.getByRole('button',{name:'Enlarge Dailicle'}).click();
+  await expect(projects.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(projects.getByRole('dialog')).toBeHidden();
 });
