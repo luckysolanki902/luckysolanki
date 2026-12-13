@@ -137,3 +137,21 @@ test('curved gallery can be swiped, enlarged and navigated with keys',async({pag
   await page.keyboard.press('Escape');
   await expect(projects.getByRole('dialog')).toBeHidden();
 });
+
+test('each gallery story has its own build notes and illustration', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#projects');
+  const gallery=page.locator('#projects');
+  const notes=gallery.locator('#project-notes');
+  for(const [name,tech] of [['Dailicle','Notion'],['Avana','WebRTC'],['AutoRemov','Postgres'],['Spyll','Socket.IO']]){
+    await gallery.getByRole('button',{name,exact:true}).click();
+    await expect(notes).toBeHidden();
+    await expect(gallery.locator('article svg[viewBox="0 0 320 146"]')).toHaveCSS('animation-name','none');
+    await gallery.getByRole('button',{name:'Behind the build'}).click();
+    await expect(notes).toBeVisible();
+    await expect(notes).toContainText(tech);
+    await expect(gallery.locator('article a')).toHaveCount(name==='AutoRemov'?0:1);
+  }
+  await page.setViewportSize({width:320,height:760});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+});

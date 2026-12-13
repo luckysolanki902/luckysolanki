@@ -256,3 +256,25 @@ export const tools = {
   ],
   also: "Express, React Native, Electron, Firebase, MySQL, Razorpay, Xendit, Shiprocket, Notion APIs, funnel analytics, CloudFront caching, and web push",
 } as const;
+
+export const showcaseStories: Record<string, { intro: string; build: string; link?: string }> = {
+  spyll: {
+    intro: "Students verify their campus, then post and chat anonymously. Spyll had 1,700+ Android downloads in its first month.",
+    build: "I built campus verification and real-time chat. Students can block or report abuse without revealing their names to each other. Reports go into a moderation queue.",
+    link: "Visit Spyll",
+  },
+  avana: {
+    intro: "Ask about a plot of land in Bali by voice or text. Avana searches a library of property documents to answer.",
+    build: "I built Avana end to end, from voice conversations that remember earlier questions to a dashboard where the team reviews sources and updates the research library. I also integrated subscription billing through Xendit.",
+    link: "Try Avana",
+  },
+  autoremov: {
+    intro: "Upload a photo and get a clean cutout. I built the backend that tracks each image from upload to delivery.",
+    build: "Workers process the image in the background while the API reports progress. I built recovery for failed jobs, connected credits to Razorpay payments and moved the backend to Postgres.",
+  },
+  dailicle: {
+    intro: "One carefully researched essay each week. I started Dailicle for readers who want to spend more time with a single idea.",
+    build: "I built a publishing workflow that takes each essay from draft to inbox. Readers can listen to an issue, share it or find older pieces in the archive.",
+    link: "Read Dailicle",
+  },
+};

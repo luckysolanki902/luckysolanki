@@ -1,23 +1,19 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { ProjectScene } from "./ProjectScene";
 import { ProjectPreview } from "./ProjectPreview";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, X } from "lucide-react";
-import { projects } from "@/lib/data";
+import { projects, showcaseStories } from "@/lib/data";
 import styles from "./ProjectShowcase.module.css";
 
 const selected = projects.filter(
   (p) => !["blitzit", "maddycustom"].includes(p.slug),
 );
-const captions: Record<string, { role: string }> = {
-  spyll: { role: "Verified access, realtime chat & moderation" },
-  avana: { role: "Product, retrieval & AI integration" },
-  autoremov: { role: "Image processing, durable jobs & payments" },
-  dailicle: { role: "Founder · reading experience" },
-};
 const number = (i: number) => String(i).padStart(2, "0");
 
 export function ProjectShowcase() {
+  const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(1);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const swiped = useRef(false);
@@ -25,6 +21,7 @@ export function ProjectShowcase() {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (index: number, focus = false) => {
     const next = (index + selected.length) % selected.length;
+    if (next !== active) setExpanded(false);
     setActive(next);
     if (focus) buttons.current[next]?.focus({ preventScroll: true });
   };
@@ -47,6 +44,7 @@ export function ProjectShowcase() {
     }
   };
   const p = selected[active];
+  const story = showcaseStories[p.slug];
   const dragMove = (event: PointerEvent<HTMLDivElement>) => {
     const start = drag.current;
     if (!start || event.pointerId !== start.id) return;
@@ -183,48 +181,37 @@ export function ProjectShowcase() {
         key={p.slug}
         aria-labelledby="project-title"
       >
+        <div className={styles.sceneFrame}>
+          <ProjectScene slug={p.slug} />
+        </div>
         <div className={styles.description} aria-live="polite">
           <span className={styles.context}>
             {p.category === "freelance" ? "Freelance" : "Founder"} · {p.year}
           </span>
           <h3 id="project-title">{p.name}</h3>
-          <p>{p.tagline}.</p>
+          <p>{story.intro}</p>
         </div>
-        <dl className={styles.meta}>
-          <div>
-            <dt>MY PART</dt>
-            <dd>{captions[p.slug]?.role ?? p.role}</dd>
-          </div>
-          <div>
-            <dt>BUILT WITH</dt>
-            <dd>
-              {p.stack
-                .filter(
-                  (t) =>
-                    !["WebRTC", "Flutter", "BullMQ", "ONNX", "Prisma"].includes(
-                      t,
-                    ),
-                )
-                .slice(0, 3)
-                .join(" · ")}
-            </dd>
-          </div>
-        </dl>
         <div className={styles.actions}>
-          <details>
-            <summary>
-              Behind the build <Plus size={14} />
-            </summary>
-            <p>{p.description}</p>
-            {p.details?.slice(0, 1).map((d) => (
-              <p key={d}>{d}</p>
-            ))}
-          </details>
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls="project-notes"
+            onClick={() => setExpanded(!expanded)}
+          >
+            Behind the build <Plus size={16} aria-hidden="true" />
+          </button>
           {p.url && (
             <a href={p.url} target="_blank" rel="noreferrer">
-              Explore project <ArrowUpRight size={15} />
+              {story.link} <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           )}
+        </div>
+        <div id="project-notes" className={styles.notes} hidden={!expanded}>
+          <p>{story.build}</p>
+          <dl>
+            <dt>Built with</dt>
+            <dd>{p.stack.join(" · ")}</dd>
+          </dl>
         </div>
       </article>
       <dialog
