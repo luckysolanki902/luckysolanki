@@ -85,3 +85,21 @@ test('mobile sections remain in flow and keyboard play is scoped to room',async(
   await page.keyboard.down('ArrowRight');await page.waitForTimeout(200);await page.keyboard.up('ArrowRight');
   expect(await actor.getAttribute('style')).not.toBe(before);
 });
+
+test('the name stays on one line and the cat respects reduced motion', async ({page}) => {
+  await page.goto('/');
+  const name = page.locator('#home h1');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 650, 651, 1440]) {
+    await page.setViewportSize({width, height: 800});
+    expect(await name.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  const star = name.locator('svg path').last();
+  await expect(star).toHaveCSS('animation-iteration-count','infinite');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(star).toHaveCSS('animation-name','none');
+  await page.getByRole('navigation',{name:'Portfolio navigation'}).getByRole('link',{name:'Projects'}).click();
+  await expect(page).toHaveURL(/#side-projects$/);
+  await expect(page.locator('#side-projects-title')).toBeInViewport();
+});

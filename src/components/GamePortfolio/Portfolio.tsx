@@ -15,6 +15,21 @@ import { experience, socials } from "@/lib/data";
 import { notes } from "@/components/Journal/JournalFrame";
 import styles from "./Portfolio.module.css";
 
+import { Fraunces, DM_Sans } from "next/font/google";
+
+const nameFont = Fraunces({ subsets: ["latin"], weight: "500" });
+const menuFont = DM_Sans({ subsets: ["latin"] });
+
+function PerchedCat() {
+  return <svg className={styles.cat} viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
+    <path className={styles.tail} d="M10 18H4v4H2v-5h2v-1h6z"/>
+    <path d="M6 18v-6h2V9h2V5h2v2h2v1h4V7h2V5h2v9h-2v1h-2v3h-4v-2h-2v2z"/>
+    <path className={styles.eyes} fill="var(--canvas)" d="M14 10h2v2h-2zm5 0h2v2h-2z"/>
+    <path className={styles.paw} d="M17 16h4v-1h2v3h-6z"/>
+    <path className={styles.star} d="M28 4h2v3h1v1h3v2h-3v1h-1v3h-2v-3h-1v-1h-3V8h3V7h1z"/>
+  </svg>;
+}
+
 function XLogo({ size = 18 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
@@ -26,18 +41,27 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
     <SmoothScroll/>
     <CursorGlow/>
     <header className={styles.nav}>
-      <a href="#home" className={styles.brand} aria-label="Lucky Solanki home">ls<span>·</span></a>
-      <nav aria-label="Portfolio navigation">
+      <nav aria-label="Portfolio navigation" className={menuFont.className}>
+        <a href="#work">
+          <svg viewBox="0 0 18 16" aria-hidden="true"><path d="M0 2h7v1h2v1h9v10H0zm2 2v2h5V5H6V4zm0 4v4h14V6H9v2z" fillRule="evenodd"/></svg>
+          Work
+        </a>
+        <a href="#side-projects">
+          <svg viewBox="0 0 18 16" aria-hidden="true"><path d="M2 3h14v2h2v9h-4v-2h-2v-2H6v2H4v2H0V5h2zm2 2v2H2v1h2v2h1V8h2V7H5V5zm7 2v2h2V7zm3-2v2h2V5z" fillRule="evenodd"/></svg>
+          Projects
+        </a>
+        <a href="#contact">
+          <svg viewBox="0 0 18 16" aria-hidden="true"><path d="M0 2h18v12H0zm4 2v1h2v1h2v1h2V6h2V5h2V4zM2 6v6h14V6h-2v1h-2v1h-2v1H8V8H6V7H4V6z" fillRule="evenodd"/></svg>
+          Contact
+        </a>
+        <a className={styles.resume} href="/resume.pdf">Résumé <ArrowUpRight size="1em" aria-hidden="true"/></a>
         <ThemeControl/>
-        <a href="#work">Work</a>
-        <a href="#contact">Contact</a>
-        <a href="/resume.pdf">Résumé <ArrowUpRight size="1em" aria-hidden="true"/></a>
       </nav>
     </header>
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <section id="home" className={styles.hero}>
-        <h1 aria-label="Lucky Solanki.">Lucky Solanki<span>.</span></h1>
-        <p className={styles.lead}>Backend &amp; AI engineer at Blitzit.</p>
+        <h1 className={nameFont.className} aria-label="Lucky Solanki."><PerchedCat/>Lucky Solanki.</h1>
+        <p className={`${styles.lead} ${menuFont.className}`}>Backend &amp; AI engineer at <a href="#work">Blitzit</a></p>
         <GamePortfolio compact/>
       </section>
       <section id="work" className={styles.section}>
