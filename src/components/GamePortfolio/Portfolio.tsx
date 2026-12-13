@@ -1,5 +1,6 @@
 import { ReviewQuote } from "./ReviewQuote";
 import { ProjectShowcase } from "./ProjectShowcase";
+import { SideProjects } from "./SideProjects";
 import { CursorGlow } from "./CursorGlow";
 import { ThemeControl } from "./ThemeControl";
 import { GithubActivity } from "./GithubActivity";
@@ -100,6 +101,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
         <TechStack/>
       </section>
       <ProjectShowcase/>
+      <SideProjects/>
       <section id="notes" className={styles.section}>
         <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>04 / NOTES FROM THE DESK</span><h2>Written along the way.</h2></div><Link href="/blog">All notes ↗</Link></div>
         <div className={styles.notes}>{notes.filter(n => n.kind !== "Engineering" && n.kind !== "Building a business").map((n,i) => <Link href={n.href} key={n.href}><span className={styles.noteNumber}>0{i+1}</span><div><h3>{n.title}</h3><p>{n.text}</p></div><ArrowUpRight size={18}/></Link>)}</div>

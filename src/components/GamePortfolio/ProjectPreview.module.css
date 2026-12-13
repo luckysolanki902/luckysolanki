@@ -1,0 +1,80 @@
+.frame {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+}
+.frame img { object-fit: contain; }
+.pending { opacity: 0; }
+.loaded { animation: reveal .2s ease-out; }
+.open, .retry { cursor: pointer; background: transparent; border: 0; color: var(--text); }
+.open { position: absolute; inset: 0; cursor: zoom-in; }
+.frame .open:focus-visible { outline-offset: -5px; }
+.retry { padding: 12px; font-size: 13px; }
+.loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--text) 5%, transparent) 50%, transparent 75%) 100% 0 / 300% 100%;
+  animation: sweep 2.4s linear infinite;
+}
+.track {
+  width: min(176px, 68%);
+  height: 76px;
+  color: var(--muted);
+  overflow: hidden;
+  position: relative;
+  border-bottom: 2px solid currentColor;
+  mask-image: linear-gradient(to right, transparent, black 12% 88%, transparent);
+}
+.runner {
+  position: absolute;
+  width: 40px;
+  left: calc(40% - 20px);
+  bottom: 0;
+  color: var(--text);
+  shape-rendering: crispEdges;
+  animation: hop 1.35s infinite;
+}
+.tail { transform-origin: 30% 65%; animation: flick .45s steps(3) infinite alternate; }
+@keyframes flick { to { transform: rotate(-35deg); } }
+.obstacle {
+  position: absolute;
+  bottom: 0;
+  left: 100%;
+  width: 10%;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(0 100%, 0 55%, 30% 55%, 30% 0, 70% 0, 70% 35%, 100% 35%, 100% 100%);
+  animation: scroll 1.35s linear infinite;
+}
+.clouds {
+  position: absolute;
+  top: 15px;
+  left: 100%;
+  width: 10%;
+  height: 4px;
+  background: currentColor;
+  box-shadow: 5px -4px currentColor, 12px 0 currentColor, 76px 14px currentColor, 84px 10px currentColor, 93px 14px currentColor;
+  opacity: .35;
+  animation: scroll 3.5s linear infinite;
+}
+@keyframes scroll { to { translate: -1100% 0; } }
+@keyframes hop {
+  0%, 34%, 85%, 100% { translate: 0 0; animation-timing-function: ease-out; }
+  59% { translate: 0 -35px; animation-timing-function: ease-in; }
+}
+@keyframes sweep { to { background-position: -50% 0; } }
+@keyframes reveal { from { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) {
+  .frame *, .frame img { animation: none; }
+  .obstacle { left: 70%; }
+  .clouds { left: 15%; }
+}

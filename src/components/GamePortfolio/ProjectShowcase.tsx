@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
+import { ProjectPreview } from "./ProjectPreview";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { projects, socials } from "@/lib/data";
 import styles from "./ProjectShowcase.module.css";
@@ -41,7 +41,7 @@ export function ProjectShowcase() {
       <div className={styles.previews}>
         {selected.map((p,i)=><article key={p.slug} id={`project-${p.slug}`} className={`${styles.project} ${active===i?styles.active:''}`} aria-labelledby={`title-${p.slug}`}>
           <div className={styles.mobileLabel}><span>{number(i)}</span><strong>{p.name}</strong><small>{p.year}</small></div>
-          {p.image&&<div className={styles.image}><Image src={p.image} alt={`${p.name} product interface`} width={1200} height={750} sizes="(max-width:700px) 90vw, (max-width:1180px) 60vw, 730px"/></div>}
+          {p.image && <ProjectPreview src={p.image} alt={`${p.name} product interface`} eager={active === i}/>}
           <div className={styles.description}><span className={styles.context}>{p.category==='freelance'?'CLIENT WORK':'INDEPENDENT'} · {p.year}</span><h3 id={`title-${p.slug}`}>{captions[p.slug]?.title??p.name}</h3><p>{p.tagline}.</p></div>
           <dl className={styles.meta}><div><dt>MY PART</dt><dd>{captions[p.slug]?.role??p.role}</dd></div><div><dt>BUILT WITH</dt><dd>{p.stack.filter(t=>!['WebRTC','Flutter','BullMQ','ONNX','Prisma'].includes(t)).slice(0,3).join(' · ')}</dd></div></dl>
           <div className={styles.actions}><details><summary>Behind the build <Plus size={14}/></summary><p>{p.description}</p>{p.details?.slice(0,1).map(d=><p key={d}>{d}</p>)}</details>{p.url&&<a href={p.url} target="_blank" rel="noreferrer">Explore project <ArrowUpRight size={15}/></a>}</div>
