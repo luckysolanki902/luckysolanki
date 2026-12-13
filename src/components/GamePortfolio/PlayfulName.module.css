@@ -1,8 +1,13 @@
 .name {
+  --gold: #ffcc45;
   display: inline-block;
   white-space: pre;
 }
+:global([data-theme="light"]) .name {
+  --gold: #c87d00;
+}
 .origin {
+  z-index: 1;
   display: inline-block;
   position: relative;
   width: 0;
@@ -26,7 +31,7 @@
   left: -0.245em;
   top: -0.335em;
   shape-rendering: crispEdges;
-  transform: scaleX(var(--face, 1));
+  transform: scale(var(--face, 1), var(--squash, 1));
   transform-origin: 50% 75%;
 }
 .stem {
@@ -52,7 +57,7 @@
   width: 0.13em;
   height: 0.13em;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--gold);
 }
 .stem::before {
   position: absolute;
@@ -62,7 +67,7 @@
 }
 .name[data-away] .stem::before {
   background: var(--canvas);
-  border: max(1px, 0.018em) dotted currentColor;
+  border: max(1px, 0.018em) dotted var(--gold);
   box-sizing: border-box;
 }
 .ball {
@@ -79,6 +84,9 @@
 .eyes {
   transform-origin: center 11px;
   animation: blink 3.7s infinite;
+}
+.cat:is([data-action="take"], [data-action="return"]) .paw {
+  transform: translateY(var(--lift, 0px));
 }
 .cat[data-action="play"] .paw {
   transform-origin: 17px 16px;

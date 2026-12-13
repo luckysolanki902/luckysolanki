@@ -10,6 +10,24 @@ const random = (low: number, high: number) =>
   low + Math.random() * (high - low);
 const position = ({ x, y }: Point) => `translate(${x}em,${y}em)`;
 
+// Spring from the tall stem of the k to its lower arm. The reverse
+// movement sets the ball back in place before the cat lets go.
+const grip = { x: 0.205, y: -0.065 };
+const contact = 0.54;
+function pounce(perch: Point, home: Point, t: number) {
+  const outbound = Math.min(1, Math.max(0, (t - 0.16) / 0.29));
+  const retreat = Math.min(1, Math.max(0, (t - 0.62) / 0.32));
+  const reach = outbound - retreat;
+  const arch = 4 * reach * (1 - reach);
+  const windup = t < 0.16 ? Math.sin(Math.PI * t / 0.16) : 0;
+  return {
+    x: perch.x + (home.x - grip.x - perch.x) * reach - 0.045 * windup,
+    y: perch.y + (-0.46 - perch.y) * reach - arch * (retreat ? 0.26 : 0.14),
+    lift: 0.055 * reach,
+    squash: 1 - 0.22 * windup - 0.12 * Math.max(0, 1 - Math.abs(t - contact) / 0.09),
+  };
+}
+
 // Coordinates relative to the type baseline, in em. Use the left stem on
 // split letters so the paws don't float over a gap.
 function perches(root: HTMLElement) {
@@ -61,26 +79,36 @@ export function PlayfulName() {
       const from = stops[current],
         to = stops[target];
       const home = { x: stops[dotIndex].x, y: -0.58 };
-      const arc = 4 * t * (1 - t);
+
       // Let the ball get a head start. The cat follows a separate jump arc.
       const jump = chase ? Math.max(0, (t - 0.36) / 0.64) : t;
-      const x = from.x + (to.x - from.x) * jump;
-      const y =
+      let x = from.x + (to.x - from.x) * jump;
+      let y =
         from.y +
         (to.y - from.y) * jump -
         (action === "leap"
           ? 4 * jump * (1 - jump) * (0.3 + 0.115 * Math.abs(to.x - from.x))
           : 0);
       const reach =
-        0.205 * (previousFace + (facing - previousFace) * Math.min(1, t * 5));
-      const chin = { x: x + reach, y: y - 0.065 };
+        grip.x * (previousFace + (facing - previousFace) * Math.min(1, t * 5));
+      const chin = { x: x + reach, y: y + grip.y };
       let dot = carrying ? chin : home;
       if (action === "take" || action === "return") {
-        const u = action === "take" ? t : 1 - t;
-        dot = {
-          x: home.x + (chin.x - home.x) * u,
-          y: home.y + (chin.y - home.y) * u - 0.16 * arc,
-        };
+        const phase = action === "take" ? t : 1 - t;
+        const pose = pounce(from, home, phase);
+        x = pose.x;
+        y = pose.y;
+        cat.style.setProperty("--squash", String(pose.squash));
+        cat.style.setProperty("--lift", (-pose.lift * 26 / 0.49) + "px");
+        // Only the paw can move the dot. Keep the original painted until
+        // contact, including when a resize resumes the animation.
+        if (phase >= contact) {
+          root.dataset.away = "true";
+          dot = { x: x + grip.x, y: y + grip.y - pose.lift };
+        } else {
+          delete root.dataset.away;
+          dot = home;
+        }
       } else if (chase) {
         const flight = Math.min(1, t / 0.54);
         const rebound = Math.max(0, (t - 0.54) / 0.46);
@@ -126,8 +154,7 @@ export function PlayfulName() {
         ) {
           facing = 1;
           action = carrying ? "return" : "take";
-          duration = 420;
-          root.dataset.away = "true";
+          duration = carrying ? 1050 : 1320;
         } else if (
           carrying &&
           turns > 0 &&
@@ -179,13 +206,15 @@ export function PlayfulName() {
       if (!loaded || !visible || document.hidden || motion.matches) {
         if (motion.matches) {
           cat.style.removeProperty("transform");
+          cat.style.removeProperty("--squash");
+          cat.style.removeProperty("--lift");
           ball.style.removeProperty("transform");
           delete root.dataset.away;
         }
         return;
       }
       stops = perches(root);
-      if (carrying || action === "take") root.dataset.away = "true";
+      if (carrying && action !== "return") root.dataset.away = "true";
       frame = requestAnimationFrame(draw);
     }
     const observer = new IntersectionObserver(([entry]) => {
