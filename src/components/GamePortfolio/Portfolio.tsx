@@ -112,7 +112,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
         </div>
       </section>}
       <section id="skills" className={styles.section}>
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>02 / THE TOOLKIT</span><h2>Tech I work with.</h2></div><p>Tools behind the work.</p></div>
+        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>02 / THE TOOLKIT</span><h2>Tech I work with.</h2></div></div>
         <TechStack/>
       </section>
       <ProjectShowcase/>
