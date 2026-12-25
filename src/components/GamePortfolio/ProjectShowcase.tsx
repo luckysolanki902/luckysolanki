@@ -185,8 +185,10 @@ export function ProjectShowcase() {
             {p.category === "freelance" ? "Freelance" : "Founder"} · {p.year}
           </span>
           <h3 id="project-title">{p.name}</h3>
-          <p>{story.intro}</p>
+          <p className={styles.role}>{p.role.replace(/^(Freelance|Personal project) · /, "")}</p>
         </div>
+        <div className={styles.projectBody}>
+        <p className={styles.intro}>{story.intro}</p>
         <div className={styles.actions}>
           <button
             type="button"
@@ -208,6 +210,7 @@ export function ProjectShowcase() {
             <dt>Built with</dt>
             <dd>{p.stack.join(" · ")}</dd>
           </dl>
+        </div>
         </div>
       </article>
       <dialog

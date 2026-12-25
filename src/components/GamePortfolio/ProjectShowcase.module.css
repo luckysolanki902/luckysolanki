@@ -145,10 +145,11 @@
   color: var(--text);
 }
 .project {
-  isolation: isolate;
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(28px, 6vw, 88px);
   border-top: 1px solid var(--line);
-  padding-top: clamp(30px, 4vw, 54px);
+  padding: clamp(28px, 4vw, 48px) 0 8px;
 }
 .description {
   max-width: 680px;
@@ -167,17 +168,25 @@
   margin: 10px 0 14px;
   line-height: 1;
 }
-.description p,
+.role {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+.projectBody { min-width: 0; }
+.intro,
 .notes p {
-  font-size: clamp(15px, 1.2vw, 17px);
+  font-size: clamp(16px, 1.35vw, 19px);
   line-height: 1.65;
   color: var(--muted);
   text-wrap: pretty;
 }
 .project .actions {
   justify-content: flex-start;
-  margin-top: 18px;
-  gap: 24px;
+  margin-top: 22px;
+  gap: 12px;
+  flex-wrap: wrap;
   font-size: 14px;
   animation: appear 0.5s 0.06s both;
 }
@@ -187,9 +196,16 @@
   gap: 7px;
   white-space: nowrap;
 }
-.actions a {
-  color: var(--muted);
+.project .actions button,
+.project .actions a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 16px;
+  color: var(--text);
+  transition: background 0.2s, border-color 0.2s;
 }
+.project .actions button:hover,
+.project .actions a:hover { background: var(--bubble); }
 .actions a:hover {
   color: var(--text);
 }
@@ -218,7 +234,7 @@
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 8%;
-  margin-top: 40px;
+  margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
   animation: appear 0.35s ease-out both;
@@ -295,7 +311,9 @@
     font-size: clamp(12px, 3.45vw, 15px);
   }
   .project {
-    padding-top: 18px;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-top: 24px;
   }
   .description {
     width: 100%;
@@ -304,8 +322,8 @@
     margin: 8px 0 12px;
   }
   .project .actions {
-    margin-top: 24px;
-    column-gap: 16px;
+    margin-top: 20px;
+    column-gap: 10px;
     font-size: 13px;
   }
   .notes {
