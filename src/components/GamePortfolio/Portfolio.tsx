@@ -52,6 +52,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <section id="home" className={styles.hero}>
         <h1 className={nameFont.className} aria-label="Lucky Solanki."><PlayfulName/></h1>
+        <p className={styles.tagline}>I build the hard parts of product software.</p>
         <p className={`${styles.lead} ${menuFont.className}`}>Backend &amp; AI engineer at <a href="#work">Blitzit</a></p>
         <GamePortfolio compact/>
       </section>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { siteConfig } from "./data";
 
-export const shareImage = "/images/social/lucky-solanki-v2.jpg";
-export const shareAlt = "Lucky Solanki — The backend behind a better product. Backend and AI engineer, with a small pixel-art character typing on a laptop.";
+export const shareImage = "/og?v=6";
+export const shareAlt = "Lucky Solanki — I build the hard parts of product software. Backend and AI engineer, with a small pixel-art character typing on a laptop.";
 
 export function pageMetadata({ title, description, path, card, article = false }: {
   title: string; description: string; path: string; card?: string; article?: boolean;

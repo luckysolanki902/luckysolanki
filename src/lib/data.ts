@@ -37,7 +37,7 @@ export const siteConfig = {
   title:
     "Lucky Solanki | Backend & AI Engineer",
   description:
-    "Backend & AI engineer building recoverable integrations, realtime systems and AI agents. Explore Lucky Solanki’s work, engineering stories and hidden arcade.",
+    "I build the hard parts of product software. Backend & AI engineer building recoverable integrations, realtime systems and AI agents.",
   url: "https://www.luckysolanki.com",
 } as const;
 
