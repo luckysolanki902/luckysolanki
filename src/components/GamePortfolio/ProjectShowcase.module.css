@@ -149,27 +149,9 @@
   position: relative;
   border-top: 1px solid var(--line);
   padding-top: clamp(30px, 4vw, 54px);
-  min-height: clamp(300px, 29vw, 355px);
-}
-.sceneFrame {
-  position: absolute;
-  width: 57%;
-  top: 24px;
-  right: -1%;
-  z-index: -1;
-  overflow: hidden;
-  mask-image:
-    linear-gradient(90deg, transparent 4%, #000 34% 90%, transparent),
-    linear-gradient(transparent, #000 19% 77%, transparent 99%);
-  mask-composite: intersect;
-}
-.scene {
-  width: 100%;
-  display: block;
-  animation: pan 0.85s cubic-bezier(0.2, 0.72, 0.22, 1) both;
 }
 .description {
-  width: 44%;
+  max-width: 680px;
   animation: appear 0.48s ease-out both;
 }
 .context,
@@ -314,15 +296,6 @@
   }
   .project {
     padding-top: 18px;
-  }
-  .sceneFrame {
-    position: relative;
-    top: auto;
-    right: auto;
-    width: 100%;
-    margin: 0 auto 22px;
-    mask-image: none;
-    border-radius: 9px;
   }
   .description {
     width: 100%;

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ProjectScene } from "./ProjectScene";
 import { ProjectPreview } from "./ProjectPreview";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, X } from "lucide-react";
 import { projects, showcaseStories } from "@/lib/data";
@@ -181,9 +180,6 @@ export function ProjectShowcase() {
         key={p.slug}
         aria-labelledby="project-title"
       >
-        <div className={styles.sceneFrame}>
-          <ProjectScene slug={p.slug} />
-        </div>
         <div className={styles.description} aria-live="polite">
           <span className={styles.context}>
             {p.category === "freelance" ? "Freelance" : "Founder"} · {p.year}
