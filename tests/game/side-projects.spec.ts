@@ -104,6 +104,9 @@ test("npm summaries open the matching chart and reuse each package's launch hist
   let requests = 0;
   page.on("request", request => { if (request.url().endsWith("/api/npm-downloads")) requests++; });
   await page.goto("/#side-projects");
+  const peak = page.locator("#home").getByRole("link", {name:/npm downloads in one week/i});
+  await expect(peak).toHaveAttribute("href", "#side-projects");
+  await expect(peak).toHaveText(/500 npm downloads in one week.*Dec 22.*28, 2026/);
   const section = page.locator("#side-projects");
   const summary = section.getByRole("group", {name:"npm downloads", exact:true});
   const totals = { "webpilot-cli": "1,148", cmdjet: "464", "petal-workspace": "15" };
@@ -140,6 +143,19 @@ test("npm summaries open the matching chart and reuse each package's launch hist
   await section.getByRole("button", {name:"Show fewer"}).click();
   await expect(summary.getByRole("button", {name:/cmdjet/i})).toContainText("464");
   expect(requests).toBe(initialRequests);
+});
+
+test("the hero keeps the strongest seven days dated when the launch spike passes", async ({page}) => {
+  await page.route("**/api/npm-downloads", route => route.fulfill({json:{
+    "webpilot-cli": { start:"2026-12-16", end:"2026-12-25", downloads:[700, 2, 4, 8, 7, 1, 3, 1, 0, 0] },
+    cmdjet: { start:"2026-12-25", end:"2026-12-25", downloads:[454] },
+    "petal-workspace": null,
+  }}));
+  await page.goto("/");
+  const link = page.locator("#home").getByRole("link", {name:/npm downloads/i});
+  await expect(link).toHaveText(/725 npm downloads in one week.*Dec 16.*22, 2026/);
+  await link.click();
+  await expect(page).toHaveURL(/#side-projects$/);
 });
 
 test("a first day can be graphed while another package awaits npm's first report", async ({page}) => {

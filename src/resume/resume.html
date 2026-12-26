@@ -2,7 +2,7 @@
 <!-- Editable source for the portfolio résumé. Regenerate with npm run resume:pdf.
      Classic one-page A4 resume: single reading column, black ink, selectable text,
      standard headings, no tables, graphics, or image-based text.
-     Facts are limited to docs/*-work-evidence.md. -->
+     Work evidence is in docs/*-work-evidence.md. npm download sources are in docs/resume-review.md. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -26,7 +26,7 @@
   .position { font-size:11pt; margin-top:1.2mm; }
   .contact { font-size:8.7pt; margin-top:1.6mm; }
 
-  section { margin-top:4mm; }
+  section { margin-top:3.4mm; }
   h2 { font-size:10.5pt; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border-bottom:.7pt solid #111; padding-bottom:.9mm; margin-bottom:2.2mm; }
 
   .job { margin-bottom:2.6mm; break-inside:avoid; }
@@ -36,7 +36,7 @@
   .sub { font-style:italic; margin-bottom:1.2mm; }
 
   ul { padding-left:4.6mm; }
-  li { margin-bottom:.9mm; padding-left:.4mm; }
+  li { margin-bottom:.7mm; padding-left:.4mm; }
   li:last-child { margin-bottom:0; }
 
   .skills p { margin-bottom:1mm; }
@@ -54,7 +54,7 @@
 
 <section aria-labelledby="summary">
   <h2 id="summary">Summary</h2>
-  <p>Backend and applied-AI engineer with 3+ years of experience taking products from an empty repository to production. Designed and built the entire Blitzit 3.0 backend, and as co-founder of MaddyCustom wrote the commerce platform behind a business with 100K+ monthly users. Focused on tool-calling agents, voice, third-party integrations, realtime sync, and payment systems that recover when things fail.</p>
+  <p>Backend and applied AI engineer with 3+ years of experience building production software. Designed and built the Blitzit 3.0 backend from scratch, including AI agents, voice and realtime sync. Co-founded MaddyCustom and built its commerce platform for a business with 100K+ monthly users.</p>
 </section>
 
 <section aria-labelledby="experience">
@@ -86,6 +86,10 @@
 
 <section aria-labelledby="projects">
   <h2 id="projects">Projects &amp; Freelance</h2>
+  <div class="job">
+    <div class="row"><span><strong><a href="https://www.npmjs.com/package/webpilot-cli">Webpilot</a> and <a href="https://www.npmjs.com/package/cmdjet">CmdJet</a></strong>, <em>Open-source tools for AI agents</em></span><span class="right">2026</span></div>
+    <p>Built a browser CLI and a parallel job runner that recorded <strong>1,388 combined npm downloads</strong> from Dec 19 to 25, 2026.</p>
+  </div>
   <div class="job">
     <div class="row"><span><strong><a href="https://avanaapp.ai">Avana</a></strong>, <em>Sole Engineer (Freelance)</em></span><span class="right">2025</span></div>
     <p>AI research assistant for Bali land investors: multi-agent orchestration, RAG, realtime WebRTC voice, and payments.</p>

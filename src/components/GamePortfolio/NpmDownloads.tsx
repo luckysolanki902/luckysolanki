@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
-import { ChevronRight, Download } from "lucide-react";
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { ArrowDownRight, ChartNoAxesColumn, ChevronRight, Download } from "lucide-react";
 import styles from "./SideProjects.module.css";
 
 type History = { start: string; end: string; downloads: number[] };
@@ -14,7 +14,13 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", 
 const monthDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const number = new Intl.NumberFormat("en-US");
 
+const DownloadContext = createContext<Reports | null>({});
+
 export function useNpmDownloads() {
+  return useContext(DownloadContext);
+}
+
+export function NpmProvider({ children }: { children: ReactNode }) {
   const [reports, setReports] = useState<Reports | null>({});
   useEffect(() => {
     const controller = new AbortController();
@@ -49,7 +55,43 @@ export function useNpmDownloads() {
       window.clearTimeout(timer);
     };
   }, []);
-  return reports;
+  return <DownloadContext.Provider value={reports}>{children}</DownloadContext.Provider>;
+}
+
+function bestWeek(reports: Reports | null) {
+  if (!reports || Object.values(reports).includes("Unavailable")) return null;
+  const published = Object.values(reports).filter((item): item is Report => typeof item === "object");
+  if (!published.length) return null;
+  // Reports have a common cutoff. Count backwards so dates before a newer launch contribute zero.
+  const length = Math.max(...published.map(item => item.downloads.length));
+  const days = Array.from({ length }, (_, i) =>
+    published.reduce((total, item) => total + (item.downloads.at(-1 - i) ?? 0), 0)
+  );
+  let total = 0;
+  let peak = 0;
+  let peakEnd = 0;
+  for (let i = 0; i < days.length; i++) {
+    total += days[i] - (days[i - 7] ?? 0);
+    if (i >= 6 && total > peak) {
+      peak = total;
+      peakEnd = Date.parse(published[0].end) - (i - 6) * dayMs;
+    }
+  }
+  if (!peak) return null;
+  return { total: number.format(peak), range: date.formatRange(peakEnd - 6 * dayMs, peakEnd) };
+}
+
+export function NpmMilestone({ className }: { className: string }) {
+  const week = bestWeek(useNpmDownloads());
+  if (!week) return null;
+  return (
+    <a href="#side-projects" className={className} title={"Best week on npm, " + week.range}>
+      <ChartNoAxesColumn size={17} aria-hidden="true"/>
+      <span><strong>{week.total}</strong> npm downloads in one week</span>{" "}
+      <small>{week.range}</small>
+      <ArrowDownRight size={16} aria-hidden="true"/>
+    </a>
+  );
 }
 
 export function NpmSummary({ names, reports, onSelect }: {

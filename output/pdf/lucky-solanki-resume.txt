@@ -3,10 +3,9 @@ Backend & AI Engineer
 +91 90274 95997 · luckysolanki902@gmail.com · luckysolanki.com · linkedin.com/in/luckysolanki902 · github.com/luckysolanki902
 
 SUMMARY
-Backend and applied-AI engineer with 3+ years of experience taking products from an empty repository to production.
-Designed and built the entire Blitzit 3.0 backend, and as co-founder of MaddyCustom wrote the commerce platform
-behind a business with 100K+ monthly users. Focused on tool-calling agents, voice, third-party integrations, realtime sync,
-and payment systems that recover when things fail.
+Backend and applied AI engineer with 3+ years of experience building production software. Designed and built the Blitzit
+3.0 backend from scratch, including AI agents, voice and realtime sync. Co-founded MaddyCustom and built its commerce
+platform for a business with 100K+ monthly users.
 
 EXPERIENCE
 Blitzit, AI-native task and focus app
@@ -42,6 +41,9 @@ Built the operations systems the team ran on: split orders, inventory, productio
 access, and first-party conversion-funnel analytics with UTM attribution and repeat-buyer reporting.
 
 PROJECTS & FREELANCE
+Webpilot and CmdJet, Open-source tools for AI agents
+2026
+Built a browser CLI and a parallel job runner that recorded 1,388 combined npm downloads from Dec 19 to 25, 2026.
 Avana, Sole Engineer (Freelance)
 2025
 AI research assistant for Bali land investors: multi-agent orchestration, RAG, realtime WebRTC voice, and payments.
@@ -63,5 +65,3 @@ Harcourt Butler Technical University, Kanpur
 B.Tech, Mechanical Engineering · Web Development Head, Technical Sub-Council
 
 2021 - 2025
-
-

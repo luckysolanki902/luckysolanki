@@ -1,6 +1,15 @@
 # Resume review and parsing checks
 
-Updated November 4, 2026.
+Updated December 26, 2026.
+
+## December 2026 npm milestone
+
+The résumé records 1,388 combined npm downloads during December 19-25, 2026 UTC.
+The [npm report for that week](https://api.npmjs.org/downloads/point/2026-12-19:2026-12-25/webpilot-cli,cmdjet)
+shows 934 for Webpilot and 454 for CmdJet. The figure counts downloads, including automated downloads.
+Petal launched after this period. The hero derives the strongest seven-day period from the live package histories.
+
+The updated PDF fits on one A4 page. Poppler recovered all 556 source words and numbers and all eight links.
 
 ## November 2026 redesign
 

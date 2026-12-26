@@ -2,6 +2,7 @@ import { GamePortfolio } from "./GamePortfolio";
 import { ReviewQuote } from "./ReviewQuote";
 import { ProjectShowcase } from "./ProjectShowcase";
 import { SideProjects } from "./SideProjects";
+import { NpmMilestone, NpmProvider } from "./NpmDownloads";
 import { PageMotion } from "./PageMotion";
 import { KineticType } from "./KineticType";
 import { CursorGlow } from "./CursorGlow";
@@ -43,13 +44,17 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
         <ThemeControl/>
       </div>
     </header>
+    <NpmProvider>
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <section id="home" className={styles.hero}>
         <h1 aria-label="I build the hard parts of product software.">
           <span><span><span data-shine="">I build the</span> <KineticType>hard parts</KineticType></span></span>{" "}
           <span><span><span data-shine="">of product software</span><span className={styles.stop}>.</span></span></span>
         </h1>
-        <p className={styles.lead}>Backend &amp; AI engineer at <a href="#work">Blitzit <ArrowUpRight size={16} aria-hidden="true"/></a></p>
+        <div className={styles.lead}>
+          <p>Backend &amp; AI engineer at <a href="#work">Blitzit <ArrowUpRight size={16} aria-hidden="true"/></a></p>
+          <NpmMilestone className={styles.milestone}/>
+        </div>
         <GamePortfolio compact/>
       </section>
       <section id="work" className={`${styles.section} ${styles.work}`}>
@@ -154,5 +159,6 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
       </section>
       <footer className={styles.footer}><span>© Lucky Solanki</span><div><a href={socials.github}><Github size={14}/> GitHub</a><a href={socials.linkedin}>LinkedIn ↗</a><a href={socials.x} aria-label="Lucky on X (@luckysolanki902)"><XLogo size={14}/> X</a><a href="/resume.pdf">Résumé ↗</a></div><a href="#top">Back to top <ArrowUp size={15}/></a></footer>
     </main>
+    </NpmProvider>
   </div>;
 }
