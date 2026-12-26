@@ -4,15 +4,15 @@ import { useRef, useState, type TouchEvent } from "react";
 import Image from "next/image";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, Expand, Gamepad2,
-  LayoutGrid, PanelsTopLeft, Search, Terminal, X,
+  Github, Images, LayoutGrid, PanelsTopLeft, Search, Terminal, X,
 } from "lucide-react";
 import { ProjectPreview } from "./ProjectPreview";
-import { WebpilotDownloads } from "./WebpilotDownloads";
+import { NpmChart, NpmSummary, useNpmDownloads } from "./NpmDownloads";
 import styles from "./SideProjects.module.css";
 
 const github = "https://github.com/luckysolanki902/";
-const groups = ["Games", "Apps", "Tools"] as const;
-const icons = { All: LayoutGrid, Games: Gamepad2, Apps: PanelsTopLeft, Tools: Terminal };
+const groups = ["Tools", "Games", "Apps"] as const;
+const icons = { All: LayoutGrid, Tools: Terminal, Games: Gamepad2, Apps: PanelsTopLeft };
 type Category = keyof typeof icons;
 type Screen = [file: string, alt: string];
 type Project = {
@@ -20,14 +20,27 @@ type Project = {
   category: (typeof groups)[number];
   summary: string;
   url?: string;
+  npm?: string;
   screens: Screen[];
 };
 
-const webpilot: Project = {
-  name: "webpilot-cli", category: "Tools", url: "https://www.npmjs.com/package/webpilot-cli",
-  summary: "A browser CLI for AI agents. It numbers the controls on a page so agents can click, type and check the result.",
-  screens: [],
-};
+const npmProjects = [
+  {
+    name: "webpilot-cli", npm: "webpilot-cli", category: "Tools", url: github + "webpilot",
+    summary: "A browser CLI for AI agents. It numbers the controls on a page so agents can click, type and check the result.",
+    screens: [],
+  },
+  {
+    name: "CmdJet", npm: "cmdjet", category: "Tools", url: github + "cmdjet",
+    summary: "Run builds and tests in parallel over MCP. Your agent sees only new log lines.",
+    screens: [],
+  },
+  {
+    name: "Petal", npm: "petal-workspace", category: "Tools", url: github + "petal",
+    summary: "A local task board showing what your coding agents changed, tested and left unfinished.",
+    screens: [["petal", "Petal project board"], ["petal-details", "Petal task details"]],
+  },
+] satisfies Project[];
 const projects: Project[] = [
   {
     name: "Orbfall", category: "Games", url: "https://orbfall.luckysolanki.com/",
@@ -73,22 +86,13 @@ const projects: Project[] = [
       ["sleep-countdown", "Sleep Right Now’s five-minute bedtime countdown with two snoozes remaining"],
     ],
   },
-  webpilot,
-  {
-    name: "CmdJet", category: "Tools", url: github + "cmdjet",
-    summary: "Run builds and tests in parallel over MCP. Your agent sees only new log lines.",
-    screens: [],
-  },
+  ...npmProjects,
   {
     name: "Switchboard AI", category: "Tools", url: github + "switchboard-ai",
     summary: "Use multiple Claude and Codex accounts at once and switch between them easily.",
     screens: [["switchboard", "Switchboard AI dashboard with sample activity across six profiles and usage limits for a Codex profile"]],
   },
-  {
-    name: "Petal", category: "Tools", url: github + "petal",
-    summary: "A local task board showing what your coding agents changed, tested and left unfinished.",
-    screens: [["petal", "Petal project board"], ["petal-details", "Petal task details"]],
-  },
+
   {
     name: "Auto Chess Player", category: "Tools", url: github + "chessdotcom-autoplay-helper",
     summary: "A Stockfish-powered Chrome extension for autoplay on Chess.com. Just a fun experiment.",
@@ -98,54 +102,55 @@ const projects: Project[] = [
 const featured = ["Rolebird", "Switchboard AI", "Orbfall"].map(name => projects.find(item => item.name === name)!);
 const file = (id: string) => `/images/side-projects/${id}.webp`;
 
-function PackageHighlight() {
+function PackageHighlight({ project, name, reports, open }: {
+  project: Project;
+  name: string;
+  reports: ReturnType<typeof useNpmDownloads>;
+  open: (project: Project, index: number) => void;
+}) {
   const [copied, setCopied] = useState(false);
-  const command = "npm i webpilot-cli";
+  const command = "npm i " + name;
+  const preview = project.screens.length > 0 && (
+    <button className={styles.screens} type="button" aria-label={project.name} aria-haspopup="dialog"
+      title={"View " + project.name + " screenshots"} onClick={() => open(project, 0)}>
+      {reports?.[name] === "Pending" ?
+        <><Image src={file(project.screens[0][0])} alt={project.screens[0][1]} fill unoptimized/><Expand size={16}/></> :
+        <Images size={17}/>}
+    </button>
+  );
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(command);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      const node = document.getElementById("webpilot-command");
+      const node = document.getElementById(name + "-command");
       if (node) window.getSelection()?.selectAllChildren(node);
     }
   };
   return (
-    <article className={styles.package} id="webpilot-cli">
-      <div>
-        <div className={styles.kicker}>Open source &nbsp; / &nbsp; npm</div>
-        <h4><a href={webpilot.url} aria-label="Open webpilot-cli" target="_blank" rel="noreferrer">
-          {webpilot.name}<ArrowUpRight size={23}/>
-        </a></h4>
-        <p>{webpilot.summary}</p>
-        <div className={styles.commands}>
-          <button type="button" aria-label={copied ? "Copied" : "Copy install command"} onClick={copy}>
-            <code id="webpilot-command">{command}</code>
-            {copied ? <Check size={16}/> : <Copy size={15}/>}
-            <span className={styles.srOnly} role="status">{copied && "Copied"}</span>
-          </button>
-          <a href={github + "webpilot"} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15}/></a>
-        </div>
+    <article className={styles.package} id={name} tabIndex={-1} aria-labelledby={name + "-title"}>
+      <div className={styles.packageInfo}>
+        <h4 id={name + "-title"}>
+          <a href={"https://www.npmjs.com/package/" + name} target="_blank" rel="noreferrer">
+            {name}<ArrowUpRight size={18} aria-hidden="true"/>
+          </a>
+        </h4>
+        <p>{project.summary}</p>
       </div>
-      <WebpilotDownloads/>
+      <NpmChart name={name} reports={reports}>{preview}</NpmChart>
+      <div className={styles.commands}>
+        <button type="button" aria-label={copied ? "Copied" : "Copy install command for " + name} onClick={copy}>
+          <code id={name + "-command"}>{command}</code>
+          {copied ? <Check size={15}/> : <Copy size={15}/>}
+          <span className={styles.srOnly} role="status">{copied && "Copied"}</span>
+        </button>
+        <a href={project.url} aria-label={"Open " + project.name} title={project.name + " on GitHub"} target="_blank" rel="noreferrer">
+          <Github size={17} aria-hidden="true"/><span>GitHub</span>
+        </a>
+        {reports?.[name] !== "Pending" && preview}
+      </div>
     </article>
-  );
-}
-
-// The CLI has no screen. Visualize the parallel tasks in its README example.
-function CommandDiagram() {
-  return (
-    <a className={styles.diagram} href={github + "cmdjet"} target="_blank" rel="noreferrer" aria-label="CmdJet on GitHub">
-      <svg viewBox="0 0 300 150" aria-hidden="true">
-        <path d="M-3 75H55C83 75 76 41 103 41H193C220 41 218 75 244 75H303M55 75C83 75 76 109 103 109H193C220 109 218 75 244 75"/>
-        <path className={styles.pulse} d="M-3 75H55C83 75 76 41 103 41H193C220 41 218 75 244 75H303M55 75C83 75 76 109 103 109H193C220 109 218 75 244 75"/>
-        <rect x="101" y="26" width="96" height="30" rx="7"/>
-        <rect x="101" y="94" width="96" height="30" rx="7"/>
-        <text x="149" y="45">git rev-parse</text><text x="149" y="113">pytest</text>
-        <circle cx="55" cy="75" r="4"/><circle cx="244" cy="75" r="4"/>
-      </svg>
-    </a>
   );
 }
 
@@ -161,7 +166,7 @@ function GalleryItem({project, open, highlight = false}: {
   const entryX = useRef<number | null>(null);
   return (
     <article className={styles.entry} data-category={project.category}>
-      {screens.length ? (
+      {screens.length > 0 && (
         <button type="button" className={styles.preview} aria-haspopup="dialog" aria-label={name}
           onClick={() => open(project, active)}
           onPointerEnter={event => { entryX.current = event.clientX; }}
@@ -184,7 +189,7 @@ function GalleryItem({project, open, highlight = false}: {
             {screens.map(([id],i) => <i key={id} data-active={i === active}/>)}
           </span>}
         </button>
-      ) : <CommandDiagram/>}
+      )}
       <Title className={styles.entryTitle}>{url ? <a aria-label={`Open ${name}`} href={url} target="_blank" rel="noreferrer">
         {name}<ArrowUpRight size={18} aria-hidden="true"/>
       </a> : name}</Title>
@@ -241,6 +246,7 @@ function Viewer({project, initial, close}: {project: Project; initial: number; c
 }
 
 export function SideProjects() {
+  const reports = useNpmDownloads();
   const [expanded, setExpanded] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [category, setCategory] = useState<Category>("All");
@@ -255,8 +261,21 @@ export function SideProjects() {
   }
   const visible = expanded ? projects.filter(item =>
     (category === "All" || item.category === category) &&
-    [item.name, item.category, item.summary, item.url].join(" ").toLowerCase().includes(query.trim().toLowerCase())
+    [item.name, item.category, item.summary, item.url, item.npm, item.npm && "npm"].join(" ").toLowerCase().includes(query.trim().toLowerCase())
   ) : featured;
+
+  function showPackage(name: string) {
+    setExpanded(true);
+    setCategory("Tools");
+    setQuery("");
+    requestAnimationFrame(() => {
+      const card = document.getElementById(name);
+      card?.focus({ preventScroll: true });
+      card?.scrollIntoView({
+        block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    });
+  }
 
   function toggleGallery() {
     clearFilters();
@@ -314,6 +333,7 @@ export function SideProjects() {
           <div className={styles.grid}>
             {featured.map(item => <GalleryItem key={item.name} project={item} open={open} highlight/>)}
           </div>
+          <NpmSummary names={npmProjects.map(item => item.npm)} reports={reports} onSelect={showPackage}/>
         </div>}
         {groups.map(group => {
           const items = expanded ? visible.filter(p => p.category === group) : [];
@@ -322,7 +342,8 @@ export function SideProjects() {
             role="group" aria-label={group}>
             <h3><Icon size={26} strokeWidth={1.7} aria-hidden="true"/>{group}</h3>
             <div className={styles.grid}>
-              {items.map(item => item === webpilot ? <PackageHighlight key={item.name}/> :
+              {items.map(item => item.npm ?
+                <PackageHighlight key={item.name} project={item} name={item.npm} reports={reports} open={open}/> :
                 <GalleryItem key={item.name} project={item} open={open}/>)}
             </div>
           </div>;
