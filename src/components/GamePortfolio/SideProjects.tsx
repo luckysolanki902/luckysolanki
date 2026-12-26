@@ -6,7 +6,7 @@ import {
   ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, Expand, Gamepad2,
   Github, Images, LayoutGrid, PanelsTopLeft, Search, Terminal, X,
 } from "lucide-react";
-import { ProjectPreview } from "./ProjectPreview";
+import { ProjectPreview, usePreview } from "./ProjectPreview";
 import { NpmChart, NpmSummary, useNpmDownloads } from "./NpmDownloads";
 import styles from "./SideProjects.module.css";
 
@@ -167,10 +167,11 @@ function GalleryItem({project, open, highlight = false}: {
   const { screens, name, url } = project;
   const multiple = screens.length > 1;
   const entryX = useRef<number | null>(null);
+  const { frame, show } = usePreview<HTMLButtonElement>();
   return (
     <article className={styles.entry} data-category={project.category}>
       {screens.length > 0 && (
-        <button type="button" className={styles.preview} aria-haspopup="dialog" aria-label={name}
+        <button ref={frame} type="button" className={styles.preview} aria-haspopup="dialog" aria-label={name}
           onClick={() => open(project, active)}
           onPointerEnter={event => { entryX.current = event.clientX; }}
           onPointerMove={event => {
@@ -182,7 +183,8 @@ function GalleryItem({project, open, highlight = false}: {
             setActive(Math.max(0, Math.min(screens.length - 1, Math.floor(portion * screens.length))));
           }}
           onPointerLeave={() => setActive(0)}>
-          {screens.map(([src, alt], i) => (
+          {!show && <noscript><Image src={file(screens[0][0])} alt={screens[0][1]} fill unoptimized className={styles.current}/></noscript>}
+          {show && screens.map(([src, alt], i) => (
             <Image key={src} src={file(src)} alt={alt} fill unoptimized
               className={i === active ? styles.current : ""}
               data-fit={src === "chess" || src === "rolebird-review" || src === "levelkin-checkin" ? "contain" : "cover"}/>

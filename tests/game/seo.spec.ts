@@ -3,6 +3,31 @@ import { expect, test } from "@playwright/test";
 const site = "https://www.luckysolanki.com";
 const articles = ["/stories/journey", "/stories/ai", "/work/blitzit", "/work/maddycustom"];
 
+for (const width of [390, 1280]) {
+  test(`the hero loads only its visible artwork at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    const requests = new Set<string>();
+    page.on("request", request => requests.add(new URL(request.url()).pathname));
+    await page.goto("/");
+    const room = page.locator("#playable-room");
+    await expect(room).toHaveAttribute("data-ready", "true");
+    const period = await room.getAttribute("data-period");
+    const suffix = width <= 600 ? "-small.webp" : ".webp";
+    expect([...requests].filter(path => /^\/game\/room-(day|night)/.test(path)))
+      .toEqual([`/game/room-${period}${suffix}`]);
+    expect([...requests].filter(path => path.startsWith("/game/sprites/boy-room")))
+      .toEqual([`/game/sprites/boy-room${suffix}`]);
+    expect([...requests].some(path => path.startsWith("/images/side-projects/"))).toBe(false);
+    const other = period === "day" ? "night" : "day";
+    await page.getByRole("button", { name: `Switch to ${other} mode` }).click();
+    const layer = room.locator(`[data-lighting="${other}"]`);
+    await expect(layer).toHaveCSS("opacity", "1");
+    await expect(layer).toHaveCSS("background-image", new RegExp(`room-${other}${suffix}`));
+    await page.locator("#side-projects").scrollIntoViewIfNeeded();
+    await expect.poll(() => requests.has("/images/side-projects/rolebird.webp")).toBe(true);
+  });
+}
+
 test("public pages have distinct metadata and the sitemap lists only canonical pages", async ({ page, request }) => {
   const paths = ["/", "/blog", "/work", ...articles, "/arcade", "/privacy"];
   const robots = await request.get("/robots.txt");

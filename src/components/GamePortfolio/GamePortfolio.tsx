@@ -64,6 +64,9 @@ const otherProjects = projects.filter(
   (p) => !["blitzit", "maddycustom"].includes(p.slug),
 );
 const periods: Period[] = ["dawn", "day", "sunset", "night"];
+// Keep the decode targets in sync with the CSS and the early theme preload.
+const roomSuffix = (compact: boolean) =>
+  compact && matchMedia("(max-width: 600px)").matches ? "-small" : "";
 const periodNames = {
   dawn: "Early morning",
   day: "A little daylight",
@@ -310,9 +313,10 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     const initialPeriod = compact
       ? (document.documentElement.dataset.theme === "dark" ? "night" : "day")
       : periodAtHour(new Date().getHours());
+    const suffix = roomSuffix(compact);
     const sources = [
-      `/game/room-${initialPeriod}.webp`,
-      "/game/sprites/boy-room.webp",
+      `/game/room-${initialPeriod}${suffix}.webp`,
+      `/game/sprites/boy-room${suffix}.webp`,
     ];
     // Warm other lighting variants without delaying the first playable frame.
     const deferredRooms = (compact ? [] : periods)
@@ -361,9 +365,9 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     if (!initialLight || initialLight === period) return;
     const next = new window.Image();
-    next.src = `/game/room-${period}.webp`;
+    next.src = `/game/room-${period}${roomSuffix(compact)}.webp`;
     void next.decode().then(() => setInitialLight(null)).catch(() => {});
-  }, [initialLight, period]);
+  }, [compact, initialLight, period]);
   useEffect(() => {
     if (phase === "open") heading.current?.focus({ preventScroll: true });
   }, [phase, section]);
@@ -759,7 +763,10 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
                 key={p}
                 className={`${styles.roomLayer} ${p === (initialLight ?? period) ? styles.visibleLayer : ""}`}
                 data-lighting={p}
-                style={{ backgroundImage: initialLight && p !== initialLight ? undefined : `url('/game/room-${p}.webp')` }}
+                style={initialLight && p !== initialLight ? undefined : {
+                  "--room-image": `url('/game/room-${p}.webp')`,
+                  "--phone-image": compact ? `url('/game/room-${p}-small.webp')` : undefined,
+                } as CSSProperties}
               />
             ))}
             <div className={styles.monitorScreen} aria-hidden="true" />

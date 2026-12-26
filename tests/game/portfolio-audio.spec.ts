@@ -105,6 +105,37 @@ test.describe("when autoplay is blocked", () => {
     await expect.poll(async () => (await sounds(page)).browsing).toBeGreaterThan(0);
     expect((await sounds(page)).room).toBe(0);
   });
+
+  test("a batched room entrance and exit starts the browsing score", async ({ page }) => {
+    // Reproduce a fast fragment scroll deterministically by delivering both real
+    // observations together, regardless of how busy the browser happens to be.
+    await page.addInitScript(() => {
+      window.IntersectionObserver = class extends IntersectionObserver {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          let entrance: IntersectionObserverEntry | undefined;
+          super((entries, observer) => {
+            const latest = entries[entries.length - 1];
+            if (latest.target.id !== "playable-room") return callback(entries, observer);
+            if (latest.isIntersecting) {
+              entrance = latest;
+              latest.target.setAttribute("data-test-observation", "entered");
+            } else if (entrance) {
+              callback([entrance, latest], observer);
+              latest.target.setAttribute("data-test-observation", "exited");
+            }
+          }, options);
+        }
+      };
+    });
+    await page.goto("/");
+    const room = page.locator("#playable-room");
+    await expect(room).toHaveAttribute("data-test-observation", "entered");
+    await page.locator("#work").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    await expect(room).toHaveAttribute("data-test-observation", "exited");
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await sounds(page)).browsing).toBeGreaterThan(0);
+    expect((await sounds(page)).room).toBe(0);
+  });
 });
 
 test("mute survives navigation and blocks automatic and manual playback", async ({ page }) => {

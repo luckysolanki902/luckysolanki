@@ -62,7 +62,8 @@ export default function RootLayout({
                   room.rel = "preload";
                   room.as = "image";
                   room.fetchPriority = "high";
-                  room.href = "/game/room-" + (theme === "dark" ? "night" : "day") + ".webp";
+                  var suffix = matchMedia("(max-width: 600px)").matches ? "-small" : "";
+                  room.href = "/game/room-" + (theme === "dark" ? "night" : "day") + suffix + ".webp";
                   document.head.appendChild(room);
                 }
                 // Signal CSS that JS is active, enables bot-safe animations

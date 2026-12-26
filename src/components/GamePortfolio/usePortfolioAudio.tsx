@@ -99,7 +99,9 @@ function useAudioEngine() {
     }
     // Keep the music boundary independent of the animation's preload margin.
     engine.configure({ exploring: room.getBoundingClientRect().bottom < 0 });
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(entries => {
+      // A deep link can scroll past the room before its first observation is delivered.
+      const entry = entries[entries.length - 1];
       engine.configure({ exploring: !entry.isIntersecting && entry.boundingClientRect.bottom < 0 });
     });
     observer.observe(room);

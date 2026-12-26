@@ -234,6 +234,7 @@ test("Sleep Right Now opens on the shutdown warning and keeps the snooze screen 
   await page.goto("/#side-projects");
   await page.getByRole("button", {name:"Show all 12 projects"}).click();
   const card = page.getByRole("button", {name:"Sleep Right Now", exact:true});
+  await card.scrollIntoViewIfNeeded();
   const warning = /Shutting Down Now.*0:30/;
   await expect(card.getByAltText(warning)).toHaveCSS("opacity", "1");
   await card.press("Enter");

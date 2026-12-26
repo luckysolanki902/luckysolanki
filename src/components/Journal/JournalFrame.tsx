@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
 import { Anton, Bangers, Comic_Neue, Geist, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { issueDate, notes } from "./issues";
-import { Panel } from "./Panel";
+import Image from "next/image";
 import { JournalAudio } from "@/components/GamePortfolio/SoundControl";
 import styles from "./Journal.module.css";
 
@@ -42,7 +42,10 @@ export function BlogShelf() {
           <div className={styles.cover}>
             <div className={styles.strip}><span>Nº {note.number}</span>{note.kind}</div>
             <h2 aria-label={note.title}>{note.cover.map(line => <span key={line}>{line}</span>)}</h2>
-            <div className={styles.art}><Panel issue={note.slug} index={0}/></div>
+            <div className={styles.art}>
+              <Image src={`/images/notes/${note.slug}-shelf.webp`} alt="" fill unoptimized
+                loading={note === notes[0] ? "eager" : "lazy"}/>
+            </div>
             <div className={styles.byline}><span aria-hidden="true"/> Lucky Solanki</div>
           </div>
           <div className={styles.open}>

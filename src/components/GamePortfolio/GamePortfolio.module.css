@@ -150,6 +150,7 @@
 .roomLayer {
   position: absolute;
   inset: 0;
+  background-image: var(--room-image, none);
   background-size: 100% 100%;
   background-repeat: no-repeat;
   opacity: 0;
@@ -158,6 +159,10 @@
 }
 .visibleLayer {
   opacity: 1;
+}
+@media (max-width: 600px) {
+  .compact .roomLayer { background-image: var(--phone-image, none); }
+  .compact .sprite { background-image: url("/game/sprites/boy-room-small.webp"); }
 }
 .monitorGlow {
   position: absolute;
