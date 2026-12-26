@@ -1,16 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Volume2, VolumeX, Music, Music2, RotateCcw, HelpCircle } from 'lucide-react';
+import { ArrowLeft, BookOpen, HelpCircle, Music, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { ARENA, createGame, stepGame, type Input, type State } from './engine';
 import type { RoomAudio } from '../GamePortfolio/audio';
 import styles from './TaskArcade.module.css';
 // Render control hints with the movement/action keys as distinct keycaps.
-const KEY_SPLIT=/(\{ \}|Space|←|→|↑|↓|◀|▶|▲|\b[ADWS]\b)/g;
-const isKeyToken=(s:string)=>/^(\{ \}|Space|←|→|↑|↓|◀|▶|▲|[ADWS])$/.test(s);
+const KEY_SPLIT=/(\{ \}|Space|Enter|←|→|↑|↓|◀|▶|▲|\b[ADWS]\b)/g;
+const isKeyToken=(s:string)=>/^(\{ \}|Space|Enter|←|→|↑|↓|◀|▶|▲|[ADWS])$/.test(s);
 const renderTip=(text:string)=>text.split(KEY_SPLIT).map((part,i)=>part===''?null:isKeyToken(part)?<kbd key={i} className={styles.key}>{part}</kbd>:<span key={i}>{part}</span>);
 const names=['Backlog','This week','Today','Done'];
-const controls='Move with ← → or A D. Press Space to fire code and clear tasks.';
+const controls='Press Space or Enter to start. Move with ← → or A D. Hold Space to fire code and clear tasks.';
 const mobileControls='Drag the slider to move. Hold { } to fire code and clear tasks.';
 export function TaskArcade({audio,onExit}:{audio:RoomAudio|null;onExit:()=>void}) {
  const game=useRef<State>(createGame());
@@ -19,7 +19,12 @@ export function TaskArcade({audio,onExit}:{audio:RoomAudio|null;onExit:()=>void}
  const modeRef=useRef(mode);
  const [tip,setTip]=useState(0),[best,setBest]=useState(0),[sound,setSound]=useState(audio?.sound??true),[music,setMusic]=useState(audio?.music??true),[showHelp,setShowHelp]=useState(false);
  const tutorial=useRef(0);
- const acknowledge=()=>{tutorial.current=-1;setTip(-1);audio?.configure({paused:false});document.getElementById('task-arena')?.focus({preventScroll:true});};
+ const acknowledge=useCallback(()=>{
+  tutorial.current=-1;
+  setTip(-1);
+  audio?.configure({paused:false});
+  document.getElementById('task-arena')?.focus({preventScroll:true});
+ },[audio]);
  const input=useRef<Input>({move:0,jump:false,fire:false});
  const keys=useRef(new Set<string>()),touch=useRef(new Set<string>());
  const touchMove=useRef(0);
@@ -27,7 +32,6 @@ export function TaskArcade({audio,onExit}:{audio:RoomAudio|null;onExit:()=>void}
  const [moveVal,setMoveVal]=useState(0);
  const resetSlider=useCallback(()=>{slidePointer.current=null;touchMove.current=0;setMoveVal(0);},[]);
  const applySlide=(clientX:number)=>{const el=sliderRef.current;if(!el)return;const r=el.getBoundingClientRect();const usable=Math.max(1,(r.width-r.height)/2);let v=(clientX-(r.left+r.width/2))/usable;v=Math.max(-1,Math.min(1,v));setMoveVal(v);const a=Math.abs(v);touchMove.current=a>0.1?Math.sign(v)*Math.min(1,(a-0.1)/0.75):0;};
- const exitButton=useRef<HTMLButtonElement>(null);
  const panelPrimary=useRef<HTMLButtonElement>(null);
  const ended=mode==='dead';
  const panelOpen=mode==='paused'||(ended&&view.deathTime>.85);
@@ -43,16 +47,27 @@ export function TaskArcade({audio,onExit}:{audio:RoomAudio|null;onExit:()=>void}
   if(audio){audio.configure({arcade:true,paused:tutorial.current>=0});}
   const readBest=requestAnimationFrame(()=>{try{setBest(Number(localStorage.getItem('lucky-arcade-best'))||0);}catch{}});
   const pause=()=>{if(modeRef.current==='playing')setStatus('paused');};
+  const gameKey=(e:KeyboardEvent)=>(e.code==='Space'||e.key===' ') ? 'space' : e.key.toLowerCase();
   const down=(e:KeyboardEvent)=>{
    if(e.key==='Tab')return;
    if(e.key==='Escape'){e.preventDefault();pause();return;}
-   const key=e.code==='Space'?'space':e.key.toLowerCase();
+   if(modeRef.current!=='playing'||e.defaultPrevented||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
+   if(e.target instanceof Element&&e.target.closest('button'))return;
+   const key=gameKey(e);
+   if(tutorial.current>=0){
+    if(key==='space'||key==='enter'){
+     e.preventDefault();
+     if(!e.repeat)acknowledge();
+    }
+    return;
+   }
    if(['arrowleft','arrowright','a','d','space'].includes(key)){
-    if(modeRef.current!=='playing'||tutorial.current>=0||(e.target as HTMLElement).closest('button'))return;
-    e.preventDefault();keys.current.add(key);
+    e.preventDefault();
+    // A held start key must be released before it can fire.
+    if(!e.repeat)keys.current.add(key);
    }
   };
-  const up=(e:KeyboardEvent)=>{keys.current.delete(e.code==='Space'?'space':e.key.toLowerCase());};
+  const up=(e:KeyboardEvent)=>{keys.current.delete(gameKey(e));};
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',pause);document.addEventListener('visibilitychange',pause);
   let raf=0,previousTime=0,paintTime=0;
   const animate=(now:number)=>{
@@ -73,7 +88,7 @@ export function TaskArcade({audio,onExit}:{audio:RoomAudio|null;onExit:()=>void}
   };
   raf=requestAnimationFrame(animate);
   return()=>{cancelAnimationFrame(raf);cancelAnimationFrame(readBest);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',pause);document.removeEventListener('visibilitychange',pause);document.body.style.overflow=scroll;try{localStorage.setItem('lucky-arcade-best',String(Math.max(game.current.score,Number(localStorage.getItem('lucky-arcade-best'))||0)));}catch{}if(audio){audio.configure({arcade:false,paused:false});}previous?.focus({preventScroll:true});};
- },[audio,setStatus,resetSlider]);
+ },[audio,setStatus,resetSlider,acknowledge]);
  // Keep focus inside the game while it is open, and make Space belong to the arena after Start.
  const focusArena=()=>requestAnimationFrame(()=>document.getElementById('task-arena')?.focus({preventScroll:true}));
  const frame=view.dead?12+Math.min(5,Math.floor(view.deathTime/.15)):view.time-view.player.shotAt<.25?8+Math.min(3,Math.floor((view.time-view.player.shotAt)/.065)):view.time-view.player.celebrateAt<.52?20+Math.min(3,Math.floor((view.time-view.player.celebrateAt)/.13)):Math.floor(view.time/.14)%8;
@@ -82,11 +97,13 @@ export function TaskArcade({audio,onExit}:{audio:RoomAudio|null;onExit:()=>void}
  const styleAt=(x:number,y:number)=>({left:`${x/10}%`,top:`${y/6.2}%`});
  const touchControl=(id:string,label:string,symbol:string,className='')=><button key={id} className={className} aria-label={label} onContextMenu={e=>e.preventDefault()} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);touch.current.add(id);}} onPointerUp={()=>touch.current.delete(id)} onPointerCancel={()=>touch.current.delete(id)} onLostPointerCapture={()=>touch.current.delete(id)}><span aria-hidden="true">{symbol}</span></button>;
  return createPortal(<div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Ship it task arcade" onKeyDown={e=>{if(e.key!=='Tab')return;const nodes=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled):not([inert] *),[tabindex="0"]:not([inert] *)'));const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}>
-  <header className={styles.header} aria-label="Arcade HUD" inert={panelOpen}>
-   <button ref={exitButton} className={styles.exitControl} onClick={onExit} aria-label="← Portfolio"><span aria-hidden="true">↩</span><small>PORTFOLIO</small></button>
+  <header className={styles.header} aria-label="Arcade HUD" inert={panelOpen} aria-hidden={panelOpen}>
+   <button className={styles.exitControl} onClick={onExit} aria-label="Back to portfolio" title="Back to portfolio"><ArrowLeft size={20} aria-hidden="true"/></button>
    <div className={styles.gameTitle}><span className={styles.titleMark} aria-hidden="true">{`{ }`}</span><div><strong>SHIP IT<span>!</span></strong><small>SURVIVE THE BACKLOG</small></div></div>
    <div className={styles.scores}><span><small>SCORE</small><b>{view.score.toLocaleString('en-US')}</b></span><span><small>BEST</small><b>{Math.max(best,view.score).toLocaleString('en-US')}</b></span><span><small>COINS</small><b>{view.coins}</b></span><span className={styles.levelStat}><small>LEVEL</small><b>{view.level}</b><i aria-hidden="true">{Array.from({length:10},(_,i)=><em key={i} className={i<view.level?styles.levelFilled:''}/>)}</i></span></div>
-   <button className={styles.pauseControl} aria-label={mode==='paused'?'Resume':'Game menu'} onClick={()=>{setStatus(mode==='playing'?'paused':'playing');focusArena();}} disabled={mode==='dead'}><span aria-hidden="true">{mode==='paused'?'▶':'☰'}</span><small>{mode==='paused'?'RESUME':'MENU'}</small></button>
+   <button className={styles.pauseControl} aria-label="Game menu" title="Pause game (Esc)" onClick={()=>setStatus('paused')} disabled={mode==='dead'}>
+    <Pause size={17} fill="currentColor" aria-hidden="true"/>
+   </button>
   </header>
   <div className={styles.gameLayout} inert={panelOpen}>
     <div className={styles.boardShell}>
@@ -134,24 +151,34 @@ export function TaskArcade({audio,onExit}:{audio:RoomAudio|null;onExit:()=>void}
      <div><dt>Shipped</dt><dd>{view.completed.toLocaleString('en-US')}</dd></div>
      <div><dt>Best</dt><dd>{Math.max(best,view.score).toLocaleString('en-US')}</dd></div>
     </dl>
-   {mode==='paused'&&<div className={styles.menuSettings}>
-    <div className={styles.iconControls}>
-     <button type="button" className={`${styles.iconBtn} ${sound?styles.iconOn:''}`} aria-pressed={sound} onClick={()=>toggle('sound')} aria-label={sound?'Sound on':'Sound off'}>{sound?<Volume2 size={19} aria-hidden="true"/>:<VolumeX size={19} aria-hidden="true"/>}<small>Sound</small></button>
-     <button type="button" className={`${styles.iconBtn} ${music?styles.iconOn:''}`} aria-pressed={music} onClick={()=>toggle('music')} aria-label={music?'Music on':'Music off'}>{music?<Music size={19} aria-hidden="true"/>:<Music2 size={19} aria-hidden="true"/>}<small>BGM</small></button>
-     <button type="button" className={styles.iconBtn} onClick={()=>{tutorial.current=0;setTip(0);setStatus('playing');focusArena();}} aria-label="Replay guide"><RotateCcw size={18} aria-hidden="true"/><small>Guide</small></button>
-     <button type="button" className={`${styles.iconBtn} ${showHelp?styles.iconOn:''}`} aria-expanded={showHelp} onClick={()=>setShowHelp(v=>!v)} aria-label="Controls help"><HelpCircle size={19} aria-hidden="true"/><small>Keys</small></button>
+    <button type="button" className={styles.primaryAction} ref={panelPrimary}
+     onClick={()=>{if(ended)begin();else setStatus('playing');focusArena();}}>
+     {ended?<RotateCcw size={18} aria-hidden="true"/>:<Play size={16} fill="currentColor" aria-hidden="true"/>}
+     {ended?'Play again':'Resume'}
+    </button>
+    <div className={styles.panelActions}>
+     <button type="button" onClick={onExit} aria-label="Back to portfolio">
+      <ArrowLeft size={16} aria-hidden="true"/> Portfolio
+     </button>
+     {!ended&&<div className={styles.iconControls} role="group" aria-label="Game settings">
+      <button type="button" aria-pressed={sound} onClick={()=>toggle('sound')} aria-label={sound?'Sound on':'Sound off'} title={sound?'Mute sound':'Enable sound'}>
+       {sound?<Volume2 size={18} aria-hidden="true"/>:<VolumeX size={18} aria-hidden="true"/>}
+      </button>
+      <button type="button" className={styles.musicToggle} aria-pressed={music} onClick={()=>toggle('music')} aria-label={music?'Music on':'Music off'} title={music?'Mute music':'Enable music'}>
+       <Music size={17} aria-hidden="true"/>
+      </button>
+      <button type="button" onClick={()=>{tutorial.current=0;setTip(0);setStatus('playing');focusArena();}} aria-label="Replay guide" title="Replay guide">
+       <BookOpen size={17} aria-hidden="true"/>
+      </button>
+      <button type="button" aria-expanded={showHelp} onClick={()=>setShowHelp(v=>!v)} aria-label="Controls help" title="Controls help">
+       <HelpCircle size={17} aria-hidden="true"/>
+      </button>
+     </div>}
     </div>
-    {showHelp&&<div className={styles.controlsHelp}>
+    {!ended&&showHelp&&<div className={styles.controlsHelp}>
      <div className={styles.helpDesktop}><span>{renderTip('← →')} / {renderTip('A D')} move</span><span>{renderTip('Space')} fire code</span></div>
      <div className={styles.helpMobile}><span>drag slider — move</span><span>hold {renderTip('{ }')} fire code</span></div>
     </div>}
-   </div>}
-    <div className={styles.panelActions}>
-     <button type="button" onClick={onExit}>Back to portfolio</button>
-     <button type="button" ref={panelPrimary} onClick={()=>{if(ended)begin();else setStatus('playing');focusArena();}}>
-      {ended?'Try again ↻':'Resume →'}
-     </button>
-    </div>
    </div>
   </section></div>}
 

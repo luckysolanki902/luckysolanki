@@ -15,7 +15,7 @@ test('pipe is solid on both sides, can be landed on, and jumped over',()=>{
  expect(m.x).toBe(ROOM_PIPE.right+24);
 });
 test('Enter on the pipe rim opens the arcade in the requested column order',async({page})=>{
- await page.clock.install();await page.goto('/');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
+ await page.clock.install();await page.goto('/arcade');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)));
  await page.getByLabel('Interactive room',{exact:true}).focus();
  await page.keyboard.down('ArrowRight');await page.clock.runFor(1700);

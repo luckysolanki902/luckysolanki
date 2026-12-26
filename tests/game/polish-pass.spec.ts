@@ -30,9 +30,9 @@ test('themes, logos, reviews and short origin render',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Switch to day mode'}).click();await page.waitForTimeout(1000);await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.screenshot({path:'output/design/implemented/day-mode.png'});
  await page.setViewportSize({width:390,height:844});await page.locator('#about').scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);await page.screenshot({path:'output/design/implemented/about-short-mobile.png'});
 });
-test('direct arcade entry and paused conversations preserve board geometry',async({page})=>{
- await page.goto('/');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
- await page.getByRole('button',{name:'Play arcade',exact:false}).click();
+test('pipe entry and paused conversations preserve board geometry',async({page})=>{
+ await page.goto('/arcade');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
+ await page.getByRole('button',{name:'Enter green pipe arcade',exact:false}).click();
  await expect(page.getByRole('dialog',{name:'Ship it task arcade'})).toBeVisible();
  const tip=page.getByRole('complementary',{name:'Play tip'});await expect(tip).toBeVisible();
  const box=await page.locator('#task-arena').boundingBox();const actor=page.getByLabel('Lucky coding with a laptop');const style=await actor.getAttribute('style');await page.waitForTimeout(500);expect(await actor.getAttribute('style')).toBe(style);
@@ -44,7 +44,7 @@ test('direct arcade entry and paused conversations preserve board geometry',asyn
 
 test('audio suspends on page focus loss without changing preferences',async({page})=>{
  await page.addInitScript(()=>{const Native=window.AudioContext;const contexts:AudioContext[]=[];(window as unknown as {audioTest:AudioContext[]}).audioTest=contexts;window.AudioContext=class extends Native{constructor(options?:AudioContextOptions){super(options);contexts.push(this);}};});
- await page.goto('/');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');await page.getByLabel('Interactive room',{exact:true}).click();
+ await page.goto('/arcade');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');await page.getByLabel('Interactive room',{exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {audioTest:AudioContext[]}).audioTest[0]?.state)).toBe('running');
  await page.evaluate(()=>{Object.defineProperty(document,'hasFocus',{configurable:true,value:()=>false});window.dispatchEvent(new Event('blur'));});
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {audioTest:AudioContext[]}).audioTest[0]?.state)).toBe('suspended');

@@ -1,177 +1,293 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type TouchEvent } from "react";
 import Image from "next/image";
-import { Gamepad2, Smartphone, Puzzle, List, Search, Plus, ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Expand, Gamepad2,
+  LayoutGrid, PanelsTopLeft, Search, Terminal, X,
+} from "lucide-react";
 import { ProjectPreview } from "./ProjectPreview";
 import styles from "./SideProjects.module.css";
 
 const github = "https://github.com/luckysolanki902/";
-const categories = ["All", "Games", "Apps", "Tools"] as const;
-const icons = { All: List, Games: Gamepad2, Apps: Smartphone, Tools: Puzzle };
-type Category = (typeof categories)[number];
+const groups = ["Games", "Apps", "Tools"] as const;
+const icons = { All: LayoutGrid, Games: Gamepad2, Apps: PanelsTopLeft, Tools: Terminal };
+type Category = keyof typeof icons;
+type Screen = [file: string, alt: string];
 type Project = {
   name: string;
-  category: Exclude<Category, "All">;
+  category: (typeof groups)[number];
   summary: string;
   url?: string;
-  screens: [file: string, alt: string][];
+  screens: Screen[];
 };
 
+const webpilot: Project = {
+  name: "webpilot-cli", category: "Tools", url: "https://www.npmjs.com/package/webpilot-cli",
+  summary: "A browser CLI for AI agents. It numbers the controls on a page so agents can click, type and check the result.",
+  screens: [],
+};
 const projects: Project[] = [
   {
-    name: "Orbfall", category: "Games",
-    summary: "Jetpack battles for two to four players.",
+    name: "Orbfall", category: "Games", url: "https://orbfall.luckysolanki.com/",
+    summary: "Dodge grenades and watch your jetpack fuel in arena battles for two to four players.",
     screens: [
-      ["orbfall", "Orbfall sunset arena"],
-      ["orbfall-forest", "Orbfall forest platforms"],
-      ["orbfall-night", "Orbfall practice match"],
-      ["orbfall-friends", "Orbfall private room"],
+      ["orbfall", "Orbfall title screen"],
+      ["orbfall-whiteout", "Orbfall jetpack flight at Whiteout Ridge"],
+      ["orbfall-splitworks", "Orbfall combat in Splitworks"],
+      ["orbfall-practice", "Orbfall practice map and difficulty selection"],
     ],
   },
   {
+    name: "Ghostplay", category: "Games", url: "https://ghostplay.luckysolanki.com/",
+    summary: "Race friends in Wordle or take turns drawing and guessing in Scribble. No sign-up needed.",
+    screens: [["spyllio", "Ghostplay’s Wordle and Scribble game picker"]],
+  },
+  {
+    name: "Crashguns", category: "Games",
+    summary: "Tap to fire in a one-on-one duel. Every shot sends you flying backward.",
+    screens: [["crashguns", "Crashguns lobby"], ["crashguns-match", "Crashguns practice arena"]],
+  },
+  {
     name: "Rolebird", category: "Apps", url: "https://rolebird.app/",
-    summary: "Find jobs and review applications in chat.",
+    summary: "Get daily job matches and let AI autofill applications using your résumé.",
     screens: [["rolebird", "Rolebird daily matches"], ["rolebird-review", "Rolebird application review"]],
   },
   {
     name: "Levelkin", category: "Apps", url: "https://levelkin.rolebird.app/",
-    summary: "Grow a companion with each habit check-in.",
+    summary: "Check off habits to level up your companion. Miss a day? You keep your XP.",
     screens: [["levelkin", "Levelkin habit tracker"], ["levelkin-checkin", "Levelkin check-in reward"]],
   },
   {
-    name: "Switchboard AI", category: "Tools", url: github + "switchboard-ai",
-    summary: "Separate work and personal profiles for Codex and Claude Desktop.",
-    screens: [["switchboard", "Switchboard AI profile manager"]],
-  },
-  {
-    name: "Crashguns", category: "Games",
-    summary: "One-tap physics duels with friends or bots.",
-    screens: [["crashguns", "Crashguns lobby"], ["crashguns-match", "Crashguns practice arena"]],
-  },
-  {
-    name: "Petal", category: "Tools", url: github + "petal",
-    summary: "A local task board for coding agents.",
-    screens: [["petal", "Petal project board"], ["petal-details", "Petal task details"]],
-  },
-  {
-    name: "Spyllio", category: "Games", url: "https://spyllio.vercel.app/",
-    summary: "Multiplayer word and drawing games without a sign-up.",
-    screens: [["spyllio", "Spyllio game selection"]],
+    name: "Decko", category: "Apps", url: "https://decko.vercel.app/",
+    summary: "Free engineering courses that quiz you as you go and revisit concepts you missed.",
+    screens: [["decko", "Decko course library"], ["decko-lesson", "Decko interactive CSS quiz"]],
   },
   {
     name: "Sleep Right Now", category: "Apps", url: github + "sleep-right-now",
-    summary: "A macOS bedtime countdown with limited snoozes.",
-    screens: [["sleep", "Sleep Right Now bedtime countdown"]],
+    summary: "Set a bedtime and a snooze limit. When the countdown ends, your Mac shuts down.",
+    // Captured from SleepEnforcer's native OverlayView.swift at f320deb.
+    screens: [
+      ["sleep-shutdown", "Sleep Right Now’s “Shutting Down Now” warning with 0:30 remaining"],
+      ["sleep-countdown", "Sleep Right Now’s five-minute bedtime countdown with two snoozes remaining"],
+    ],
+  },
+  webpilot,
+  {
+    name: "CmdJet", category: "Tools", url: github + "cmdjet",
+    summary: "Run builds and tests in parallel over MCP. Your agent sees only new log lines.",
+    screens: [],
+  },
+  {
+    name: "Switchboard AI", category: "Tools", url: github + "switchboard-ai",
+    summary: "Use multiple Claude and Codex accounts at once and switch between them easily.",
+    screens: [["switchboard", "Switchboard AI dashboard with sample activity across six profiles and usage limits for a Codex profile"]],
+  },
+  {
+    name: "Petal", category: "Tools", url: github + "petal",
+    summary: "A local task board showing what your coding agents changed, tested and left unfinished.",
+    screens: [["petal", "Petal project board"], ["petal-details", "Petal task details"]],
   },
   {
     name: "Auto Chess Player", category: "Tools", url: github + "chessdotcom-autoplay-helper",
-    summary: "A Stockfish-powered Chrome extension for chess study.",
+    summary: "A Stockfish-powered Chrome extension for autoplay on Chess.com. Just a fun experiment.",
     screens: [["chess", "Auto Chess Player extension controls"]],
   },
 ];
+const file = (id: string) => `/images/side-projects/${id}.webp`;
+
+function PackageHighlight() {
+  const [copied, setCopied] = useState(false);
+  const command = "npm i webpilot-cli";
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      const node = document.getElementById("webpilot-command");
+      if (node) window.getSelection()?.selectAllChildren(node);
+    }
+  };
+  return (
+    <article className={styles.package} id="webpilot-cli">
+      <div>
+        <div className={styles.kicker}>Open source &nbsp; / &nbsp; npm</div>
+        <h4><a href={webpilot.url} aria-label="Open webpilot-cli" target="_blank" rel="noreferrer">
+          {webpilot.name}<ArrowUpRight size={23}/>
+        </a></h4>
+        <p>{webpilot.summary}</p>
+        <div className={styles.commands}>
+          <button type="button" aria-label={copied ? "Copied" : "Copy install command"} onClick={copy}>
+            <code id="webpilot-command">{command}</code>
+            {copied ? <Check size={16}/> : <Copy size={15}/>}
+            <span className={styles.srOnly} role="status">{copied && "Copied"}</span>
+          </button>
+          <a href={github + "webpilot"} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15}/></a>
+        </div>
+      </div>
+      <figure>
+        <figcaption><strong>577</strong><span>npm downloads<small>Through Dec 24, 2026</small></span></figcaption>
+        <div className={styles.graph}>
+          <Image src="/images/side-projects/webpilot-downloads.png" width={458} height={158}
+            unoptimized alt="webpilot-cli download history on npm, with an early spike in downloads"/>
+        </div>
+      </figure>
+    </article>
+  );
+}
+
+// The CLI has no screen. Visualize the parallel tasks in its README example.
+function CommandDiagram() {
+  return (
+    <a className={styles.diagram} href={github + "cmdjet"} target="_blank" rel="noreferrer" aria-label="CmdJet on GitHub">
+      <svg viewBox="0 0 300 150" aria-hidden="true">
+        <path d="M-3 75H55C83 75 76 41 103 41H193C220 41 218 75 244 75H303M55 75C83 75 76 109 103 109H193C220 109 218 75 244 75"/>
+        <path className={styles.pulse} d="M-3 75H55C83 75 76 41 103 41H193C220 41 218 75 244 75H303M55 75C83 75 76 109 103 109H193C220 109 218 75 244 75"/>
+        <rect x="101" y="26" width="96" height="30" rx="7"/>
+        <rect x="101" y="94" width="96" height="30" rx="7"/>
+        <text x="149" y="45">git rev-parse</text><text x="149" y="113">pytest</text>
+        <circle cx="55" cy="75" r="4"/><circle cx="244" cy="75" r="4"/>
+      </svg>
+    </a>
+  );
+}
+
+function GalleryItem({project, open}: {project: Project; open: (project: Project, index: number) => void}) {
+  const [active, setActive] = useState(0);
+  const { screens, name, url } = project;
+  const multiple = screens.length > 1;
+  const entryX = useRef<number | null>(null);
+  return (
+    <article className={styles.entry}>
+      {screens.length ? (
+        <button type="button" className={styles.preview} aria-haspopup="dialog" aria-label={name}
+          onClick={() => open(project, active)}
+          onPointerEnter={event => { entryX.current = event.clientX; }}
+          onPointerMove={event => {
+            if (!multiple || event.pointerType !== "mouse") return;
+            if (entryX.current !== null && Math.abs(entryX.current - event.clientX) < 14) return;
+            entryX.current = null;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const portion = (event.clientX - rect.left) / rect.width;
+            setActive(Math.max(0, Math.min(screens.length - 1, Math.floor(portion * screens.length))));
+          }}
+          onPointerLeave={() => setActive(0)}>
+          {screens.map(([src, alt], i) => (
+            <Image key={src} src={file(src)} alt={alt} fill unoptimized
+              className={i === active ? styles.current : ""}
+              data-fit={src === "chess" || src === "rolebird-review" || src === "levelkin-checkin" ? "contain" : "cover"}/>
+          ))}
+          <span className={styles.zoom}><Expand size={16}/></span>
+          {multiple && <span className={styles.track} aria-hidden="true">
+            {screens.map(([id],i) => <i key={id} data-active={i === active}/>)}
+          </span>}
+        </button>
+      ) : <CommandDiagram/>}
+      <h4>{url ? <a aria-label={`Open ${name}`} href={url} target="_blank" rel="noreferrer">
+        {name}<ArrowUpRight size={18} aria-hidden="true"/>
+      </a> : name}</h4>
+      <p>{project.summary}</p>
+    </article>
+  );
+}
+
+function Viewer({project, initial, close}: {project: Project; initial: number; close: () => void}) {
+  const [index, setIndex] = useState(initial);
+  const start = useRef<number | null>(null);
+  const count = project.screens.length;
+  const [id, alt] = project.screens[index];
+  const move = (delta: number) => setIndex(i => (i + delta + count) % count);
+  const swipe = (event: TouchEvent) => {
+    const dx = event.changedTouches[0].clientX - (start.current ?? event.changedTouches[0].clientX);
+    if (Math.abs(dx) > 50 && event.changedTouches.length === 1) move(dx < 0 ? 1 : -1);
+    start.current = null;
+  };
+  return (
+    <dialog className={styles.dialog} ref={node => { if (node && !node.open) node.showModal(); }}
+      aria-labelledby="screen-title" onClose={close}
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+      onKeyDown={event => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}>
+      <div className={styles.viewer}>
+        <header>
+          <h3 id="screen-title">{project.name}</h3>
+          {count > 1 && <>
+            <button type="button" aria-label="Previous screenshot" onClick={() => move(-1)}><ArrowLeft size={19}/></button>
+            <span aria-live="polite">{index + 1} / {count}</span>
+            <button type="button" aria-label="Next screenshot" onClick={() => move(1)}><ArrowRight size={19}/></button>
+          </>}
+          <form method="dialog"><button type="submit" aria-label="Close preview"><X size={20}/></button></form>
+        </header>
+        <div onTouchStart={event => { start.current = event.touches.length === 1 ? event.touches[0].clientX : null; }}
+          onTouchEnd={swipe}>
+          <ProjectPreview className={styles.large} src={file(id)} alt={alt} eager/>
+        </div>
+        {count > 1 && <div className={styles.thumbs}>
+          {project.screens.map(([src,label],i) => (
+            <button key={src} type="button" onClick={() => setIndex(i)} aria-label={label} aria-pressed={i === index}>
+              <Image src={file(src)} width={80} height={45} unoptimized alt=""/>
+            </button>
+          ))}
+        </div>}
+      </div>
+    </dialog>
+  );
+}
 
 export function SideProjects() {
   const [category, setCategory] = useState<Category>("All");
-  const [project, setProject] = useState(projects[0]);
-  const [index, setIndex] = useState(0);
-  const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [viewer, setViewer] = useState<{ project: Project; index: number } | null>(null);
   const visible = projects.filter(item =>
     (category === "All" || item.category === category) &&
-    (item.name + " " + item.summary).toLowerCase().includes(query.trim().toLowerCase())
+    [item.name, item.category, item.summary, item.url].join(" ").toLowerCase().includes(query.trim().toLowerCase())
   );
-  const [file, alt] = project.screens[index];
-  const count = project.screens.length;
-  const move = (by: number) => setIndex(previous => (previous + by + count) % count);
 
   return (
     <section id="side-projects" className={styles.section} aria-labelledby="side-projects-title">
-      <header className={styles.header}>
+      <header>
+        <div className={styles.kicker}>03 &nbsp; / &nbsp; Independent work</div>
         <h2 id="side-projects-title">Side projects.</h2>
-        <div className={styles.toolbar}>
-          <div role="group" aria-label="Filter side projects" className={styles.filters}>
-            {categories.map(label => {
-              const Icon = icons[label];
-              return (
-                <button key={label} type="button" aria-pressed={category === label} onClick={() => setCategory(label)}>
-                  <Icon size={17} aria-hidden="true"/>{label}
-                </button>
-              );
-            })}
-          </div>
-          <label className={styles.search}>
-            <Search size={16} aria-hidden="true"/>
-            <input type="search" aria-label="Search side projects" placeholder="Search" value={query}
-              onChange={event => setQuery(event.target.value)}/>
-          </label>
-        </div>
       </header>
-      {visible.length === 0 && <p role="status">No matching projects. <button type="button" onClick={() => {
-        setQuery("");
-        setCategory("All");
-      }}>Clear filters</button></p>}
-      {visible.map(item => {
-        const id = item.screens[0][0];
-        const Icon = icons[item.category];
-        const shown = expanded.includes(id);
-        return (
-          <article key={id} className={styles.entry}>
-            <div className={styles.row}>
-              <button type="button" className={styles.toggle} aria-label={item.name}
-                aria-expanded={shown} aria-controls={`screens-${id}`}
-                onClick={() => setExpanded(prev => prev.includes(id) ? prev.filter(key => key !== id) : [...prev, id])}>
-                <span className={styles.print}>
-                  <Image src={`/images/side-projects/${id}-small.webp`} width={90} height={51} unoptimized alt=""/>
-                </span>
-                <span className={styles.name}>{item.name}</span>
-                <span className={styles.summary}>{item.summary}</span>
-                <span className={styles.kind}><Icon size={17} aria-hidden="true"/>{item.category}</span>
-                <Plus size={18} className={styles.plus} aria-hidden="true"/>
-              </button>
-              {item.url && <a href={item.url} target="_blank" rel="noreferrer" aria-label={`Open ${item.name}`}>
-                <ArrowUpRight size={19} aria-hidden="true"/>
-              </a>}
-            </div>
-            <div id={`screens-${id}`} hidden={!shown}>
-              {shown && <div className={styles.screens}>
-                {item.screens.map(([src, caption], i) => (
-                  <ProjectPreview key={src} src={`/images/side-projects/${src}.webp`} alt={caption}
-                    onOpen={() => {
-                      setProject(item);
-                      setIndex(i);
-                      dialog.current?.showModal();
-                    }}/>
-                ))}
-              </div>}
-            </div>
-          </article>
-        );
-      })}
-      <dialog
-        ref={dialog}
-        className={styles.dialog}
-        aria-labelledby="screen-title"
-        onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}
-        onKeyDown={event => {
-          if (event.key === "ArrowLeft") move(-1);
-          if (event.key === "ArrowRight") move(1);
-        }}
-      >
-        <div className={styles.viewer}>
-          <header>
-            <h3 id="screen-title">{project.name}</h3>
-            {count > 1 && <div className={styles.pager}>
-              <button type="button" aria-label="Previous screenshot" onClick={() => move(-1)}><ArrowLeft size={18}/></button>
-              <span aria-live="polite">{index + 1} / {count}</span>
-              <button type="button" aria-label="Next screenshot" onClick={() => move(1)}><ArrowRight size={18}/></button>
-            </div>}
-            <button type="button" aria-label="Close preview" onClick={() => dialog.current?.close()}><X size={20}/></button>
-          </header>
-          <ProjectPreview className={styles.large} src={`/images/side-projects/${file}.webp`} alt={alt}/>
+      <div className={styles.toolbar}>
+        <div role="group" aria-label="Filter side projects" className={styles.filters}>
+          {(["All", ...groups] as const).map(label => {
+            const Icon = icons[label];
+            return <button key={label} data-category={label} type="button" aria-pressed={category === label}
+              onClick={() => setCategory(label)}>
+              <Icon size={17} aria-hidden="true"/>{label}
+              <sup aria-hidden="true">{label === "All" ? projects.length : projects.filter(p => p.category === label).length}</sup>
+            </button>;
+          })}
         </div>
-      </dialog>
+        <label className={styles.search}>
+          <Search size={16} aria-hidden="true"/>
+          <input type="search" aria-label="Search side projects" placeholder="Search projects" value={query}
+            onChange={event => setQuery(event.target.value)}/>
+        </label>
+      </div>
+      <div role="status" className={styles.srOnly}>{visible.length} projects</div>
+      {!visible.length && <div className={styles.empty}>No matching projects. <button type="button" onClick={() => {
+        setQuery(""); setCategory("All");
+      }}>Clear filters</button></div>}
+      {groups.map(group => {
+        const items = visible.filter(p => p.category === group);
+        const Icon = icons[group];
+        return <div key={group} className={styles.shelf} data-shelf="" data-category={group} hidden={!items.length}
+          role="group" aria-label={group}>
+          <h3><Icon size={26} strokeWidth={1.7} aria-hidden="true"/>{group}</h3>
+          <div className={styles.grid}>
+            {items.map(item => item === webpilot ? <PackageHighlight key={item.name}/> :
+              <GalleryItem key={item.name} project={item} open={(project, index) => setViewer({project,index})}/>)}
+          </div>
+        </div>;
+      })}
+      {viewer && <Viewer project={viewer.project} initial={viewer.index} close={() => setViewer(null)}/>}
     </section>
   );
 }

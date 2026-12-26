@@ -14,12 +14,30 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: clamp(6px, 2vw, 16px);
   padding: var(--space-3) 0;
   font-size: var(--text-sm);
 }
 
+.header [data-room-audio] {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  color: var(--text-secondary);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-primary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.header [data-room-audio]:is(:hover, :focus-visible) {
+  color: var(--text-primary);
+  background: var(--accent-subtle);
+}
+
 .back {
+  margin-right: auto;
   font-family: var(--font-quicksand), system-ui, sans-serif;
   font-weight: 600;
   color: var(--text-primary);

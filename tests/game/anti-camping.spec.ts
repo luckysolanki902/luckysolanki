@@ -55,8 +55,8 @@ test('holding fire without moving eventually loses in every column across seeds'
   for(const lane of [0,1,2])expect(laneLoad(s,lane)).toBeLessThanOrEqual(7);
  }
 });
-test('room uses W and Up for jump, Space no longer jumps or scrolls; manager guide pauses encounter',async({page})=>{
- await page.clock.install();await page.goto('/');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
+test('room uses W and Up for jump, Space no longer jumps or scrolls; replaying the guide pauses the manager encounter',async({page})=>{
+ await page.clock.install();await page.goto('/arcade');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
  const room=page.getByLabel('Interactive room',{exact:true});await room.focus();
  await page.keyboard.down('a');await page.clock.runFor(1100);await page.keyboard.up('a');await page.clock.runFor(400);
  const actor=page.getByLabel('Lucky’s playable character');
@@ -66,12 +66,22 @@ test('room uses W and Up for jump, Space no longer jumps or scrolls; manager gui
  expect(await actor.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(y,0);expect(await page.evaluate(()=>scrollY)).toBe(scroll);
  await page.keyboard.down('w');await page.clock.runFor(300);await page.keyboard.up('w');
  expect(await actor.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42)).toBeLessThan(y-5);
- await page.getByRole('button',{name:'Play arcade',exact:false}).click();await page.clock.runFor(1200);
- const tip=page.getByRole('complementary',{name:'Play tip'});await expect(tip).toContainText('A D');await tip.getByRole('button',{name:'Got it'}).click();
- await page.keyboard.down('d');await page.clock.runFor(2100);await page.keyboard.up('d');await tip.getByRole('button',{name:'Got it'}).click();
- await page.clock.runFor(6500);await expect(tip).toContainText('Unsupported stacks');await tip.getByRole('button',{name:'Got it'}).click();
- await page.clock.runFor(7000);await expect(tip).toContainText('recurring manager');
- const manager=page.locator('[aria-label^="Recurring manager,"]');const style=await manager.getAttribute('style');await page.clock.runFor(1500);expect(await manager.getAttribute('style')).toBe(style);
+ await page.getByRole('button',{name:'Enter green pipe arcade',exact:false}).click();await page.clock.runFor(1200);
+ await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()+5000)));
+ const tip=page.getByRole('complementary',{name:'Play tip'});
+ await expect(tip).toContainText('A D');
+ await tip.getByRole('button',{name:'Got it'}).click();
+ await expect(tip).toBeHidden();
+ await page.keyboard.down('d');await page.clock.runFor(1750);await page.keyboard.up('d');
+ await page.clock.runFor(12500);
+ const manager=page.locator('[aria-label^="Recurring manager,"]');
+ await expect(manager).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'Replay guide'}).click();
+ await expect(tip).toBeVisible();
+ const style=await manager.getAttribute('style');
+ await page.clock.runFor(1500);
+ expect(await manager.getAttribute('style')).toBe(style);
  await page.screenshot({path:'output/design/arcade/manager-guide-balanced.png'});
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'output/design/arcade/manager-guide-balanced-mobile.png'});
 });

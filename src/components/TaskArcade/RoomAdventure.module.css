@@ -91,6 +91,22 @@
   color: #edffd2;
   font: 16px monospace;
 }
+@media (max-width: 1000px) {
+  /* A single down chevron stays legible when the room scales to phone size. */
+  .pipe > span {
+    left: 50%;
+    bottom: 43px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: solid #edffd2;
+    border-width: 0 6px 6px 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 0;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
 .guide {
   position: absolute;
   z-index: 30;

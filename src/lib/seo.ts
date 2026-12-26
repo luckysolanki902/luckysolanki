@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { siteConfig } from "./data";
 
-export const shareImage = "/og?v=6";
-export const shareAlt = "Lucky Solanki — I build the hard parts of product software. Backend and AI engineer, with a small pixel-art character typing on a laptop.";
+export const shareImage = "/og?v=7";
+export const shareAlt = "Lucky Solanki — I build the hard parts of product software. Backend and AI engineer, with a small pixel-art character standing beside the headline.";
 
 export function pageMetadata({ title, description, path, card, article = false }: {
   title: string; description: string; path: string; card?: string; article?: boolean;
@@ -11,7 +11,7 @@ export function pageMetadata({ title, description, path, card, article = false }
   const url = new URL(path, siteConfig.url).href;
   return {
     title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, siteName: siteConfig.name, locale: "en_US", type: article ? "article" : "website", images: [{ url: image, width: 1200, height: 630, alt: card ? `${title} — Lucky Solanki’s engineering field notes` : shareAlt }] },
+    openGraph: { title, description, url, siteName: siteConfig.name, locale: "en_US", type: article ? "article" : "website", images: [{ url: image, width: 1200, height: 630, alt: card ? `${title} — Lucky Solanki’s engineering blog` : shareAlt }] },
     twitter: { card: "summary_large_image", title, description, creator: "@luckysolanki902", images: [{ url: image, alt: card ? title : shareAlt }] },
   };
 }

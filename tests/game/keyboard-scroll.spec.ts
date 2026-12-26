@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('held Space and arrows never scroll the focused room; leaving releases movement',async({page})=>{
- await page.goto('/');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
+ await page.goto('/arcade');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
  const room=page.getByLabel('Interactive room',{exact:true});await room.focus();
  const y=await page.evaluate(()=>scrollY);
  await page.keyboard.down('ArrowRight');await page.waitForTimeout(100);
@@ -14,13 +14,13 @@ test('held Space and arrows never scroll the focused room; leaving releases move
  await page.waitForTimeout(250);expect(await actor.evaluate(el=>getComputedStyle(el).transform)).toBe(first);await page.keyboard.up('ArrowLeft');
 });
 test('Space still scrolls normally outside the room and block interaction restores game focus',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'Jump to hit the mushroom bonus block'}).click();
+ await page.goto('/arcade');await page.getByRole('button',{name:'Jump to hit the mushroom bonus block'}).click();
  await expect(page.getByLabel('Interactive room',{exact:true})).toBeFocused();
- await page.evaluate(()=>{(document.activeElement as HTMLElement).blur();window.scrollTo(0,0)});
+ await page.goto('/');
  await page.keyboard.press('Space');await page.waitForTimeout(400);expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(0);
 });
 test('losing DOM focus cannot hand a held Space gesture to the browser',async({page})=>{
- await page.goto('/');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
+ await page.goto('/arcade');await expect(page.locator('#playable-room')).toHaveAttribute('data-ready','true');
  const room=page.getByLabel('Interactive room',{exact:true});await room.focus();
  const start=await page.evaluate(()=>scrollY);await page.keyboard.down('Space');
  await room.evaluate(el=>(el as HTMLElement).blur());

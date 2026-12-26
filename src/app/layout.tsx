@@ -3,6 +3,7 @@ import { shareImage, shareAlt } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
+import { PortfolioAudioProvider } from "@/components/GamePortfolio/usePortfolioAudio";
 import { Analytics } from "@vercel/analytics/next";
 import { siteConfig, socials } from "@/lib/data";
 import "./globals.css";
@@ -199,7 +200,7 @@ export default function RootLayout({
           <a href="#main-content" className="skip-link">
             Skip to content
           </a>
-          {children}
+          <PortfolioAudioProvider>{children}</PortfolioAudioProvider>
         </ThemeProvider>
         <script
           type="application/ld+json"

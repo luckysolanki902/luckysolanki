@@ -1,0 +1,68 @@
+.calendar {
+  position: relative;
+  --tip: color-mix(in srgb, var(--canvas) 35%, var(--bubble));
+}
+.heatmapScroll { overflow:auto; min-height:113px; margin:-5px -5px 0; padding:5px 5px 8px; }
+.heatmap { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7,1fr); grid-auto-columns:minmax(10px,1fr); gap:4px; min-width:738px; }
+.heatmap button, .legend i, .popover i { display:block; aspect-ratio:1; border-radius:2px; background:var(--bubble); }
+.heatmap button {
+  position:relative; padding:0; margin:0; border:none; appearance:none;
+  cursor:pointer; min-width:0; touch-action:manipulation;
+}
+.heatmap [data-level="1"], :is(.legend,.popover) [data-shade="1"] { background:color-mix(in srgb,var(--accent) 20%,var(--bubble)); }
+.heatmap [data-level="2"], :is(.legend,.popover) [data-shade="2"] { background:color-mix(in srgb,var(--accent) 45%,var(--bubble)); }
+.heatmap [data-level="3"], :is(.legend,.popover) [data-shade="3"] { background:color-mix(in srgb,var(--accent) 75%,var(--bubble)); }
+.heatmap [data-level="4"], :is(.legend,.popover) [data-shade="4"] { background:var(--accent); }
+.heatmap button::after {
+  content:""; position:absolute; inset:0; border-radius:3px;
+  opacity:0; pointer-events:none; background:color-mix(in srgb, var(--accent) 32%,transparent);
+  box-shadow:inset 0 0 0 1.5px var(--accent), 0 0 12px color-mix(in srgb, var(--accent) 42%,transparent);
+}
+.calendar .heatmap button:focus-visible { outline:1px solid var(--accent); outline-offset:1px; }
+.heatmap button:is([data-preview],:hover,:focus-visible) { z-index:1; }
+.heatmap button:is([data-preview],:focus-visible)::after { opacity:1; transform:scale(1.12); }
+@media (hover:hover) {
+  .heatmap button:hover::after { opacity:1; transform:scale(1.12); }
+}
+.heatmap button[aria-pressed="true"]::after {
+  background:var(--accent); box-shadow:0 0 0 1px var(--canvas),0 0 0 2px var(--accent);
+}
+.heatmap button:active::after { transform:scale(.87); }
+.popover {
+  position:absolute; z-index:3; pointer-events:none; width:max-content;
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 16px;
+  padding:11px 14px; background:var(--tip); color:var(--text); border:1px solid var(--card-edge);
+  box-shadow:0 5px 20px #0002,0 2px 6px #0001; border-radius:10px;
+  font-size:14px; font-variant-numeric:tabular-nums; line-height:1.35;
+}
+.popover::after {
+  content:""; position:absolute; left:var(--arrow); width:9px; height:9px;
+  bottom:-5px; transform:translateX(-50%) rotate(45deg);
+  background:inherit; border-right:inherit; border-bottom:inherit;
+}
+.popover[data-side="below"]::after { top:-5px; bottom:auto; transform:translateX(-50%) rotate(225deg); }
+.popover strong { font-weight:570; letter-spacing:-.02em; }
+.popover time { grid-column:1; color:var(--muted); font-size:12px; }
+.popover :is(i,svg) { grid-area:1/2; place-self:center; color:var(--accent); width:15px; }
+.popover i { border:1px solid color-mix(in srgb,var(--text) 16%,transparent); border-radius:3px; }
+.activityCaption,.heatmapFallback { color:var(--muted); font-size:13px; margin-top:12px; }
+.activityCaption { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.activityCaption strong { color:var(--text); font-weight:560; }
+.legend { display:inline-flex; align-items:center; gap:4px; font-size:12px; }
+.legend i { width:11px; }
+.legend i:first-child { margin-left:4px; }
+.legend i:last-child { margin-right:4px; }
+@media (prefers-reduced-motion:no-preference) {
+  .heatmap button::after { transition:transform .18s cubic-bezier(.2,.9,.4,1.45),opacity .14s; }
+  .popover { animation:preview .14s ease-out; transform-origin:var(--arrow) bottom; }
+  .popover[data-side="below"] { transform-origin:var(--arrow) top; }
+}
+@keyframes preview { from { transform:scale(.95); opacity:0; } }
+.trail {
+  position:absolute; pointer-events:none; left:0; top:-28px;
+  width:100%; height:calc(100% + 56px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .heatmap:not([data-lit]) button[data-level],
+  .heatmap button[data-pending] { background:color-mix(in srgb,var(--bubble) 38%,var(--canvas)); }
+}

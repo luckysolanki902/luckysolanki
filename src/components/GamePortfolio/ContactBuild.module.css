@@ -1,0 +1,102 @@
+.scene {
+  position:relative;
+  width:100%;
+  max-width:560px;
+  justify-self:end;
+  user-select:none;
+}
+.coder {
+  position:absolute;
+  width:32%;
+  left:-5.5%;
+  bottom:0;
+  aspect-ratio:1;
+  background:url('/game/arcade/boy.png') 57.142857% 0 / 800% 300% no-repeat;
+  image-rendering:pixelated;
+  pointer-events:none;
+}
+.art {
+  display:block;
+  width:100%;
+  min-height:0;
+  padding:0;
+  border:0;
+  background:none;
+  text-align:left;
+  color:inherit;
+  cursor:pointer;
+  position:relative;
+  aspect-ratio:560 / 354;
+  -webkit-tap-highlight-color:transparent;
+}
+.art > svg {
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:auto;
+  overflow:visible;
+}
+.art[aria-expanded=false] { pointer-events:none; }
+.art[aria-expanded=true] { min-height:var(--reading-height); }
+.plane { font:600 11.5px/1 var(--mono); }
+.hit { fill:transparent; }
+.art[aria-expanded=false] .hit { pointer-events:all; }
+.art[aria-expanded=true] .plane,
+.art[aria-expanded=true] .trail,
+.art[aria-expanded=false] .letter { opacity:0; }
+.art [data-arriving] .plane,
+.art [data-flying] :is(.plane,.letter) { opacity:0; }
+.art [data-flight] { pointer-events:none; text-anchor:middle; font:400 16px var(--font-display),sans-serif; }
+.art [data-arriving] [data-flight] { font:600 16px var(--mono); }
+.near { fill:color-mix(in srgb, var(--accent) 42%, var(--text)); }
+.far { fill:var(--accent); }
+.fold { fill:color-mix(in srgb, var(--accent) 70%, var(--canvas)); }
+.postmark {
+  font-size:8px;
+  letter-spacing:3.2px;
+  fill:color-mix(in srgb, var(--accent) 80%, var(--canvas));
+}
+.trail { font:700 15px var(--mono); fill:var(--accent); }
+.letter { fill:var(--text); font:400 16px var(--font-display),sans-serif; }
+.art [data-kind=origin] { font-family:var(--mono); letter-spacing:.11em; fill:var(--accent); }
+.art [data-kind=signature] { font-family:var(--font-serif),serif; font-style:italic; fill:var(--accent); }
+.art:is(:hover,:focus-visible) .hit { fill:color-mix(in srgb,var(--accent) 7%,transparent); }
+.art:is(:hover,:focus-visible) .plane { filter:drop-shadow(0 0 5px var(--glow-center)); }
+@media (prefers-reduced-motion:no-preference) {
+  .scene:not([data-entered]) .art[aria-expanded=false] svg { opacity:0; }
+  .scene[data-entered] .coder { animation:write .55s steps(4) 3; }
+  .scene[data-entered] .trail { animation:trace .62s ease-out .1s backwards; }
+  .scene:has([data-arriving]) .coder::after {
+    content:"";
+    position:absolute;
+    left:72%;
+    top:52%;
+    width:48%;
+    aspect-ratio:1;
+    background:
+      radial-gradient(ellipse 4% 41%, #fff, transparent),
+      radial-gradient(ellipse 41% 4%, #fff, transparent),
+      radial-gradient(circle, #fff, #9adaff96 11%, #67aeff38 32%, transparent 68%);
+    animation:flash 1s both;
+  }
+  .art { transition:min-height 1.1s var(--ease-out); }
+  .art .hit { transition:fill .3s; }
+  .art .trail { transition:opacity .4s; }
+}
+@keyframes flash {
+  0%,100% { opacity:0; transform:translate(-50%,-50%) scale(.1) rotate(-24deg); }
+  24% { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); }
+  72% { opacity:.7; transform:translate(-50%,-50%) scale(.54) rotate(20deg); }
+}
+@keyframes trace {
+  from { clip-path:inset(0 100% 0 0) fill-box; }
+  to { clip-path:inset(0 0 0 0) fill-box; }
+}
+@keyframes write {
+  from { background-position:0 0; }
+  to { background-position:57.142857% 0; }
+}
+@media (max-width:800px) {
+  .scene { justify-self:center; max-width:460px; }
+}

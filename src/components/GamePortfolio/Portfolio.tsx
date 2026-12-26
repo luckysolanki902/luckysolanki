@@ -1,25 +1,23 @@
-import { PlayfulName } from "./PlayfulName";
+import { GamePortfolio } from "./GamePortfolio";
 import { ReviewQuote } from "./ReviewQuote";
 import { ProjectShowcase } from "./ProjectShowcase";
 import { SideProjects } from "./SideProjects";
+import { PageMotion } from "./PageMotion";
+import { KineticType } from "./KineticType";
 import { CursorGlow } from "./CursorGlow";
+import { ContactBuild } from "./ContactBuild";
 import { ThemeControl } from "./ThemeControl";
 import { GithubActivity } from "./GithubActivity";
 import type { PublicTestimonial } from "@/lib/testimonials";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, Github, Mail } from "lucide-react";
-import { GamePortfolio } from "./GamePortfolio";
+import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Github, Mail } from "lucide-react";
 import { SmoothScroll } from "./SmoothScroll";
 import { TechStack } from "./TechStack";
 import { experience, socials } from "@/lib/data";
-import { notes } from "@/components/Journal/JournalFrame";
+import { issueDate, notes } from "@/components/Journal/issues";
+import { Panel } from "@/components/Journal/Panel";
 import styles from "./Portfolio.module.css";
-
-import { Pixelify_Sans, Geist } from "next/font/google";
-
-const nameFont = Pixelify_Sans({ subsets: ["latin"], weight: "500" });
-const menuFont = Geist({ subsets: ["latin"] });
 
 function XLogo({ size = 18 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -28,40 +26,37 @@ function XLogo({ size = 18 }: { size?: number }) {
 }
 
 export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimonial[] }) {
-  return <div className={styles.site}>
+  return <div className={styles.site} id="top">
     <SmoothScroll/>
     <CursorGlow/>
+    <PageMotion/>
     <header className={styles.nav}>
-      <nav aria-label="Portfolio navigation" className={menuFont.className}>
-        <a href="#work">
-          <svg viewBox="0 0 18 16" aria-hidden="true"><path d="M0 2h7v1h2v1h9v10H0zm2 2v2h5V5H6V4zm0 4v4h14V6H9v2z" fillRule="evenodd"/></svg>
-          Work
-        </a>
-        <a href="#side-projects">
-          <svg viewBox="0 0 18 16" aria-hidden="true"><path d="M2 3h14v2h2v9h-4v-2h-2v-2H6v2H4v2H0V5h2zm2 2v2H2v1h2v2h1V8h2V7H5V5zm7 2v2h2V7zm3-2v2h2V5z" fillRule="evenodd"/></svg>
-          Projects
-        </a>
-        <a href="#contact">
-          <svg viewBox="0 0 18 16" aria-hidden="true"><path d="M0 2h18v12H0zm4 2v1h2v1h2v1h2V6h2V5h2V4zM2 6v6h14V6h-2v1h-2v1h-2v1H8V8H6V7H4V6z" fillRule="evenodd"/></svg>
-          Contact
-        </a>
-        <a className={styles.resume} href="/resume.pdf">Résumé <ArrowUpRight size="1em" aria-hidden="true"/></a>
-        <ThemeControl/>
+      <a href="#top" className={styles.brand}>Lucky Solanki<span>.</span></a>
+      <nav aria-label="Portfolio navigation">
+        <a href="#work">Work</a>
+        <a href="#side-projects">Projects</a>
+        <a href="#blogs">Blogs</a>
+        <a href="#contact">Contact</a>
       </nav>
+      <div className={styles.utilities}>
+        <a href="/resume.pdf">Résumé <ArrowUpRight size={16} aria-hidden="true"/></a>
+        <ThemeControl/>
+      </div>
     </header>
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <section id="home" className={styles.hero}>
-        <h1 className={nameFont.className} aria-label="Lucky Solanki."><PlayfulName/></h1>
-        <p className={styles.tagline}>I build the hard parts of product software.</p>
-        <p className={`${styles.lead} ${menuFont.className}`}>Backend &amp; AI engineer at <a href="#work">Blitzit</a></p>
+        <h1 aria-label="I build the hard parts of product software.">
+          <span><span>I build the <KineticType>hard parts</KineticType></span></span>{" "}
+          <span><span>of product software<span className={styles.stop}>.</span></span></span>
+        </h1>
+        <p className={styles.lead}>Backend &amp; AI engineer at <a href="#work">Blitzit <ArrowUpRight size={16} aria-hidden="true"/></a></p>
         <GamePortfolio compact/>
       </section>
       <section id="work" className={styles.section}>
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>01 / ENGINEERING IN PRACTICE</span><h2>Work experience.</h2></div></div>
-        <div className={styles.timeline}>
+        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>01 &nbsp; / &nbsp; Experience</span><h2>Where I’ve worked.</h2></div></div>
+        <div className={styles.jobs}>
           {experience.map((job, i) => <details key={job.company} className={styles.job}>
             <summary>
-              <span className={styles.timelineDot} aria-hidden="true"/>
               <span className={`${styles.jobLogo} ${i === 0 ? styles.transparentLogo : ""}`}>
                 <Image src={i === 0 ? "/icons/blitzit.png" : "/icons/maddycustom.ico"} width={32} height={32} alt="" unoptimized/>
               </span>
@@ -104,7 +99,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
       </section>
       {testimonials.length > 0 && <section className={styles.section} id="reviews">
         <div className={styles.sectionHeading}>
-          <div><span className={styles.eyebrow}>FROM PEOPLE I’VE WORKED WITH</span><h2>In their words.</h2></div>
+          <div><span className={styles.eyebrow}>Recommendations</span><h2>In their words.</h2></div>
         </div>
         <div className={styles.reviews}>
           {testimonials.map(({ id, testimonial, name, role, company }) => (
@@ -113,27 +108,48 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
         </div>
       </section>}
       <section id="skills" className={styles.section}>
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>02 / THE TOOLKIT</span><h2>Tech I work with.</h2></div></div>
+        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>02 &nbsp; / &nbsp; Toolkit</span><h2>Tech I work with.</h2></div></div>
         <TechStack/>
       </section>
       <ProjectShowcase/>
       <SideProjects/>
-      <section id="notes" className={styles.section}>
-        <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>04 / NOTES FROM THE DESK</span><h2>Written along the way.</h2></div><Link href="/blog">All notes ↗</Link></div>
-        <div className={styles.notes}>{notes.filter(n => n.kind !== "Engineering" && n.kind !== "Building a business").map((n,i) => <Link href={n.href} key={n.href}><span className={styles.noteNumber}>0{i+1}</span><div><h3>{n.title}</h3><p>{n.text}</p></div><ArrowUpRight size={18}/></Link>)}</div>
+      <section id="blogs" className={styles.section}>
+        <div id="notes" className={styles.sectionHeading}>
+          <div><span className={styles.eyebrow}>04 &nbsp; / &nbsp; Blogs</span><h2>Technical comics.</h2></div>
+        </div>
+        <ol className={styles.comics}>
+          {notes.map(note => (
+            <li key={note.slug}>
+              <Link href={note.href}>
+                <span className={styles.thumbnail}><Panel issue={note.slug} index={0}/></span>
+                <h3>{note.title}</h3>
+                <time dateTime={note.date}>{issueDate(note.date)}</time>
+                <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true"/>
+              </Link>
+            </li>
+          ))}
+        </ol>
       </section>
       <section id="about" className={`${styles.section} ${styles.about}`}>
-        <div className={styles.originScene} role="img" aria-label="Animated pixel character coding on a laptop">
-          <div className={styles.storyBoy}/>
-        </div>
-        <div className={styles.originCopy}><span className={styles.eyebrow}>A LITTLE BACKGROUND</span><h2>Games were the beginning.</h2>
+        <div><span className={styles.eyebrow}>Background</span><h2>Games were the <em>beginning.</em></h2></div>
+        <div className={styles.originCopy}>
           <p>I started with a Unity game, then built the software behind our bike-wrap business. That path took me from a mechanical engineering degree to backend and AI systems. Still learning by building.</p>
           <Link href="/stories/journey">The longer story <ArrowUpRight size={14}/></Link>
+          <a href="#playable-room">Play the arcade <ArrowUp size={14}/></a>
         </div>
       </section>
       <GithubActivity/>
-      <section id="contact" className={`${styles.section} ${styles.contact}`}><div><span className={styles.eyebrow}>05 / THE NEXT CONVERSATION</span><h2>Let’s build the next thing.</h2><p>Open to backend and applied AI engineering roles.</p><p>Based in Lucknow, India (UTC+5:30).</p></div><a href={`mailto:${socials.email}`}><Mail size={18}/> Say hello <ArrowUpRight size={17}/></a></section>
-      <footer className={styles.footer}><span>Lucky Solanki <span className={styles.pixelStar}>·</span> The backend behind a better product.</span><div><a href={socials.github}><Github size={14}/> GitHub</a><a href={socials.linkedin}>LinkedIn ↗</a><a href={socials.x} aria-label="Lucky on X (@luckysolanki902)"><XLogo size={14}/> X</a><a href="/resume.pdf">Résumé ↗</a></div></footer>
+      <section id="contact" className={`${styles.section} ${styles.contact}`}>
+        <div className={styles.invite}>
+          <span className={styles.eyebrow}>05 &nbsp; / &nbsp; Contact</span>
+          <h2 aria-label="Let’s build the next thing.">Let’s build the <KineticType>next thing.</KineticType></h2>
+          <p>Open to backend and applied AI engineering roles.</p>
+          <p>Based in Lucknow, India (UTC+5:30).</p>
+          <a href={`mailto:${socials.email}`}><Mail size={18}/> Say hello <ArrowUpRight size={17}/></a>
+        </div>
+        <ContactBuild/>
+      </section>
+      <footer className={styles.footer}><span>© Lucky Solanki</span><div><a href={socials.github}><Github size={14}/> GitHub</a><a href={socials.linkedin}>LinkedIn ↗</a><a href={socials.x} aria-label="Lucky on X (@luckysolanki902)"><XLogo size={14}/> X</a><a href="/resume.pdf">Résumé ↗</a></div><a href="#top">Back to top <ArrowUp size={15}/></a></footer>
     </main>
   </div>;
 }

@@ -15,6 +15,7 @@ import { NAV_LINKS } from "@/lib/constants";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { JournalAudio } from "@/components/GamePortfolio/SoundControl";
 import styles from "./Nav.module.css";
 
 export function Nav() {
@@ -72,7 +73,7 @@ export function Nav() {
             Lucky Solanki
           </Link>
 
-          {/* Desktop Links */}
+          {/* Keep audio and theme controls available at every width. */}
           <div className={styles.desktopLinks}>
             {NAV_LINKS.map((link) => (
               <a
@@ -86,12 +87,10 @@ export function Nav() {
                 {link.label}
               </a>
             ))}
-            <ThemeToggle />
-          </div>
-
-          {/* Mobile: only theme toggle, no hamburger */}
-          <div className={styles.mobileToggle}>
-            <ThemeToggle />
+            <div className={styles.controls}>
+              <JournalAudio />
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </nav>

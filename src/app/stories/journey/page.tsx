@@ -6,6 +6,7 @@
 
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { ComicReader } from "@/components/Journal/ComicReader";
 import styles from "../story.module.css";
 
 export const dynamic = "force-static";
@@ -16,17 +17,11 @@ import { journeyChapters as chapters } from "@/lib/journey";
 
 export default function JourneyPage() {
   return (
+    <ComicReader issue="journey">
     <article className={styles.page}>
       <div className={styles.container}>
-        {/* Back link */}
-        <Link href="/" className={styles.backLink}>
-          ← Back
-        </Link>
-
         {/* Header */}
         <header className={styles.header}>
-          <span className={styles.eyebrow}>Background</span>
-          <h1 className={styles.heading}>How I got into software.</h1>
           <p className={styles.lede}>
             The short version: Mechanical Engineering degree, self-taught
             software path, several years building a revenue-bearing product,
@@ -71,5 +66,6 @@ export default function JourneyPage() {
         </footer>
       </div>
     </article>
+    </ComicReader>
   );
 }

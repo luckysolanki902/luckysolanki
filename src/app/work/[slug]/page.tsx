@@ -7,6 +7,7 @@ import { workStories, getWorkStory } from "@/lib/work-stories";
 import { narratives } from "@/content/work/narratives";
 import { siteConfig } from "@/lib/data";
 import { JournalFrame } from "@/components/Journal/JournalFrame";
+import { ComicReader } from "@/components/Journal/ComicReader";
 
 import { workMedia } from "@/lib/work-media";
 import { EngineeringBrief } from "@/components/WorkStories/EngineeringBrief";
@@ -57,10 +58,8 @@ export default async function WorkStoryPage({
     .join(" ")
     .split(/\s+/).length;
   const other = workStories.find((s) => s.slug !== slug)!;
-  return (
-    <JournalFrame>
-      <main id="main-content" className={styles.page}>
-        <article>
+  const article = (
+        <article className={styles.page}>
           <header className={styles.header}>
             <Link href="/#work" className={styles.back}>
               ← Back to work
@@ -250,6 +249,11 @@ export default async function WorkStoryPage({
             }}
           />
         </article>
+  );
+  return (
+    <JournalFrame>
+      <main id="main-content">
+        {slug === "blitzit" ? <ComicReader issue="blitzit">{article}</ComicReader> : article}
       </main>
     </JournalFrame>
   );

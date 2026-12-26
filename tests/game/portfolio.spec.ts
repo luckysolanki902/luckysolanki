@@ -115,20 +115,21 @@ test("walk cadence is relaxed without slowing ground movement", () => {
   expect(m.x - start).toBeCloseTo(WORLD.speed, 1);
   expect(WORLD.speed / (WALK_FRAME_DISTANCE * 12)).toBeLessThan(1.1);
 });
-test("field notes and article routes share the game journal", async ({
+test("blog covers open the comic reader", async ({
   page,
 }) => {
   await page.goto("/blog");
   await expect(
-    page.getByRole("heading", { name: "Field notes." }),
+    page.getByRole("heading", { name: "Technical comics." }),
   ).toBeVisible();
+  await expect(page.locator("main a").first()).toHaveAccessibleName(/01 Background How I got into software, December 2025/);
   await page
-    .getByRole("link", { name: /01 Engineering Building the backend/ })
+    .getByRole("link", { name: /02 Engineering Building the backend/ })
     .click();
   await expect(
-    page.getByRole("link", { name: "← Back to the room" }),
+    page.getByRole("link", { name: "← Back to the portfolio" }),
   ).toBeVisible();
-  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.getByRole("heading", {level:1})).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(
@@ -149,7 +150,7 @@ test("cold loading never reveals an unpositioned character", async ({
     await gate;
     await route.continue();
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/arcade", { waitUntil: "domcontentloaded" });
   const actor = page.getByLabel("Lucky’s playable character");
   await expect(page.locator("#playable-room")).toHaveAttribute("data-ready", "false");
   await expect(actor).toBeHidden();
@@ -158,5 +159,10 @@ test("cold loading never reveals an unpositioned character", async ({
   await expect(page.locator("#playable-room")).toHaveAttribute("data-ready", "true");
   await expect(actor).toBeVisible();
   await expect(actor).toHaveAttribute("data-animation", "idle");
-  await expect(actor).toHaveCSS("transform", "matrix(1, 0, 0, 1, 1024, 611)");
+  const position = await actor.evaluate(el => {
+    const transform = new DOMMatrix(getComputedStyle(el).transform);
+    return { x: transform.m41, y: transform.m42 };
+  });
+  expect(position.x + SPRITES.width / 2).toBe(996); // Compact room spawn
+  expect(position.y + SPRITES.baseline).toBe(WORLD.floor);
 });

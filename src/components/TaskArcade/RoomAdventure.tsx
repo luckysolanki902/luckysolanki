@@ -73,11 +73,9 @@ export function RoomAdventure({
       cancelAnimationFrame(show);
       guideHost?.removeEventListener("click", learned);
       guideHost?.removeEventListener("keydown", onKey);
-      window.removeEventListener("arcade-guide", learned);
     }
     guideHost.addEventListener("click", learned);
     guideHost.addEventListener("keydown", onKey);
-    window.addEventListener("arcade-guide", learned);
     return cleanup;
   }, [guideHost]);
 
@@ -116,15 +114,15 @@ export function RoomAdventure({
   }, [audio, onMoveTo, suspended]);
 
   useEffect(() => {
+    if (suspended) return;
     const down = (event: KeyboardEvent) => {
-      if (suspended || event.target !== guideHost || !["ArrowDown", "s", "S", "Enter"].includes(event.key)) return;
+      if (event.target !== guideHost || !["ArrowDown", "s", "S", "Enter"].includes(event.key)) return;
       const player = getCharacter();
       if (Math.abs(player.x - PIPE_X) < 55 && player.grounded && player.z >= 122) {
         event.preventDefault();
         enter();
       }
     };
-    window.addEventListener("arcade-guide", enter);
     window.addEventListener("keydown", down);
 
     const actor = document.querySelector<HTMLElement>('[aria-label="Lucky’s playable character"]');
@@ -136,7 +134,7 @@ export function RoomAdventure({
     const animate = (time: number) => {
       const dt = Math.min((time - (last || time)) / 1000, 0.05);
       last = time;
-      if (!suspended && !document.hidden) {
+      if (!document.hidden) {
         elapsed.current += dt;
         const player = getCharacter();
         const head = headOf(player);
@@ -183,7 +181,6 @@ export function RoomAdventure({
         actor.style.clipPath = "";
       }
       cancelAnimationFrame(raf);
-      window.removeEventListener("arcade-guide", enter);
       window.removeEventListener("keydown", down);
     };
   }, [audio, enter, getCharacter, guideHost, hitBlock, onEnter, onGrow, reduced, say, suspended, updateMushroom]);
@@ -228,8 +225,8 @@ export function RoomAdventure({
     </button>
     {!suspended && guideHost && (notice || learning) && createPortal(<p role="status" className={styles.guide}>{notice || <>
       <strong>This room is playable!</strong><br/>
-      <span className={styles.desktopTip}>Click or use ← → to walk. ↑ to jump.</span>
-      <span className={styles.touchTip}>Tap to walk. Tap a block to hit it.</span>
+      <span className={styles.desktopTip}>← → walk · ↑ jump · Click the pipe to play.</span>
+      <span className={styles.touchTip}>Tap to walk. Tap the green pipe to play.</span>
     </>}</p>, guideHost)}
   </>;
 }

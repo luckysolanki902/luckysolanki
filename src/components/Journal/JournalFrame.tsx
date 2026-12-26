@@ -1,103 +1,65 @@
 import Link from "next/link";
-import { Pixelify_Sans } from "next/font/google";
+import { ArrowLeft, ArrowUpRight, ArrowRight, BookOpen } from "lucide-react";
+import { Anton, Bangers, Comic_Neue, Geist, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
+import { issueDate, notes } from "./issues";
+import { Panel } from "./Panel";
+import { JournalAudio } from "@/components/GamePortfolio/SoundControl";
 import styles from "./Journal.module.css";
-const pixel = Pixelify_Sans({
-  subsets: ["latin"],
-  variable: "--font-pixel",
-  display: "swap",
-});
 
-export function JournalFrame({ children }: { children: ReactNode }) {
+const dialogue = Comic_Neue({weight:"700", subsets:["latin"], variable:"--lettering"});
+const sound = Bangers({weight:"400", subsets:["latin"], variable:"--effects"});
+const title = Anton({weight:"400", subsets:["latin"], variable:"--cover-font"});
+const display = Geist({subsets:["latin"], variable:"--font-display"});
+const serif = Instrument_Serif({weight:"400", style:"italic", subsets:["latin"], variable:"--font-serif"});
+
+export function JournalFrame({ children, index = false }: { children: ReactNode; index?: boolean }) {
   return (
-    <div className={`${styles.world} ${pixel.variable}`}>
+    <div className={`${styles.world} ${title.variable} ${display.variable} ${serif.variable} ${dialogue.variable} ${sound.variable}`}>
       <header className={styles.navigation}>
-        <Link href="/">← Back to the room</Link>
-        <Link href="/blog">Lucky’s field notes</Link>
-        <Link href="/#contact">Say hello ↗</Link>
+        <Link href="/#blogs" aria-label="← Back to the portfolio"><ArrowLeft size={17}/> Portfolio</Link>
+        {index ? <Link href="/" className={styles.name}>Lucky Solanki<span>.</span></Link>
+          : <Link href="/blog" className={styles.all}><BookOpen size={17}/> Blogs</Link>}
+        <div className={styles.utilities}>
+          <Link href="/#contact">Say hello <ArrowUpRight size={16}/></Link>
+          <JournalAudio/>
+        </div>
       </header>
-      <div className={styles.readingTrail} aria-hidden="true">
-        <span />
-      </div>
-      <div className={styles.paper}>{children}</div>
-      <footer className={styles.footer}>
-        <span>End of this page. More to explore.</span>
-        <Link href="/blog">All field notes →</Link>
-        <Link href="/">Return to the room ↗</Link>
-      </footer>
+      {children}
     </div>
   );
 }
 
-export const notes = [
-  {
-    href: "/work/blitzit",
-    number: "01",
-    kind: "Engineering",
-    title: "Building the backend at Blitzit",
-    text: "The decisions behind the backend, integrations, and AI tools.",
-    symbol: "⌘",
-  },
-  {
-    href: "/work/maddycustom",
-    number: "02",
-    kind: "Building a business",
-    title: "From bike wraps to software",
-    text: "The storefront and operations software I built for MaddyCustom.",
-    symbol: "◇",
-  },
-  {
-    href: "/stories/journey",
-    number: "03",
-    kind: "Background",
-    title: "How I got into software",
-    text: "Games, design, a mechanical engineering degree, and learning by building.",
-    symbol: "↗",
-  },
-  {
-    href: "/stories/ai",
-    number: "04",
-    kind: "Perspective",
-    title: "Working with AI",
-    text: "Notes on how AI fits into the way I build software.",
-    symbol: "✦",
-  },
-];
-export function NotesIndex() {
+export function BlogShelf() {
   return (
-    <JournalFrame>
-      <main id="main-content" className={styles.index}>
-        <div className={styles.titleBlock}>
-          <span className={styles.eyebrow}>THE BOOKSHELF / 4 ENTRIES</span>
-          <h1>Field notes.</h1>
-          <p>
-            What I built, what I learned,
-            <br />
-            and how I got here.
-          </p>
-          <div className={styles.bookmark} aria-hidden="true">
-            LS
+    <div className={`${styles.shelf} ${title.variable}`}>
+      {notes.map(note => (
+        <Link key={note.slug} href={note.href} className={styles.issue}
+          aria-label={`${note.number} ${note.kind} ${note.title}, ${issueDate(note.date)}`}>
+          <div className={styles.cover}>
+            <div className={styles.strip}><span>Nº {note.number}</span>{note.kind}</div>
+            <h3 aria-label={note.title}>{note.cover.map(line => <span key={line}>{line}</span>)}</h3>
+            <div className={styles.art}><Panel issue={note.slug} index={0}/></div>
+            <div className={styles.byline}><span aria-hidden="true"/> Lucky Solanki</div>
           </div>
-        </div>
-        <div className={styles.notes}>
-          {notes.map((note) => (
-            <Link key={note.href} href={note.href} className={styles.note}>
-              <span className={styles.number}>{note.number}</span>
-              <span>
-                <small>{note.kind}</small>
-                <h2>{note.title}</h2>
-                <p>{note.text}</p>
-              </span>
-              <span className={styles.symbol} aria-hidden="true">
-                {note.symbol}
-              </span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          ))}
-        </div>
-        <p className={styles.colophon}>
-          A small collection. Written from things I’ve actually worked on.
-        </p>
+          <div className={styles.open}>
+            <time dateTime={note.date}>{issueDate(note.date)}</time>
+            <ArrowRight size={18} aria-hidden="true"/>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export function BlogIndex() {
+  return (
+    <JournalFrame index>
+      <main id="main-content" className={styles.index}>
+        <header className={styles.masthead}>
+          <h1>Technical <em>comics.</em></h1>
+        </header>
+        <BlogShelf/>
       </main>
     </JournalFrame>
   );

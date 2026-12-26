@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TestimonialForm } from "@/components/Testimonials/TestimonialForm";
+import { JournalAudio } from "@/components/GamePortfolio/SoundControl";
 import styles from "./testimonial.module.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function TestimonialPage() {
         <header className={styles.header}>
           <Link href="/" className={styles.back}>← Lucky Solanki</Link>
           <span className={styles.private}>A private request</span>
+          <JournalAudio />
         </header>
 
         <section className={styles.intro}>

@@ -5,6 +5,7 @@
 
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { ComicReader } from "@/components/Journal/ComicReader";
 import styles from "../story.module.css";
 
 export const dynamic = "force-static";
@@ -13,15 +14,10 @@ export const metadata = pageMetadata({ title: "How I use AI in practice | Lucky 
 
 export default function AIPage() {
   return (
+    <ComicReader issue="ai">
     <article className={styles.page}>
       <div className={styles.container}>
-        <Link href="/" className={styles.backLink}>
-          ← Back
-        </Link>
-
         <header className={styles.header}>
-          <span className={styles.eyebrow}>Working style</span>
-          <h1 className={styles.heading}>How I use AI in practice.</h1>
           <p className={styles.lede}>
             Tools like GitHub Copilot and Claude Code have changed every phase
             of how I work, not just how fast I type, but how quickly I can
@@ -99,5 +95,6 @@ export default function AIPage() {
         </footer>
       </div>
     </article>
+    </ComicReader>
   );
 }

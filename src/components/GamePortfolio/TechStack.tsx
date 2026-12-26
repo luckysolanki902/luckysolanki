@@ -1,73 +1,132 @@
 "use client";
-import { useState } from "react";
+
+import { useId, useRef, type PointerEvent } from "react";
 import Image from "next/image";
 import { Bot, ScanSearch, ListChecks, type LucideIcon } from "lucide-react";
 import styles from "./TechStack.module.css";
 
 const toolIcons: Record<string, { icon: LucideIcon; color: string }> = {
- agents: { icon: Bot, color: "#c5b4e8" },
- rag: { icon: ScanSearch, color: "#86bdd1" },
- evals: { icon: ListChecks, color: "#c4cf96" },
+  agents: { icon: Bot, color: "#c5b4e8" },
+  rag: { icon: ScanSearch, color: "#86bdd1" },
+  evals: { icon: ListChecks, color: "#c4cf96" },
 };
+
 const groups = [
   { label: "Backend", tools: [
-    ["TypeScript", "typescript", "Typed APIs, domain modules and shared product tools at Blitzit."],
-    ["Node.js", "nodedotjs", "API services and independent background workers."],
-    ["Fastify", "fastify", "Backend foundations for Blitzit, Spyll and AutoRemov."],
-    ["Python", "python", "Voice experiments and custom wake-word training."],
-    ["Socket.IO", "socketdotio", "Realtime chat and presence for Spyll."],
+    ["TypeScript", "typescript"], ["Node.js", "nodedotjs"], ["Fastify", "fastify"],
+    ["Python", "python"], ["Socket.IO", "socketdotio"],
   ] },
   { label: "Data & storage", tools: [
-    ["MongoDB", "mongodb", "Product data models for collaboration, commerce and publishing."],
-    ["PostgreSQL", "postgresql", "AutoRemov’s data layer and durable job pipeline."],
-    ["Redis", "redis", "Background queues and worker coordination."],
-    ["Drizzle", "drizzle", "Type-safe SQL queries, schemas and database migrations."],
-    ["AWS S3", "s3", "Asset storage for image processing and publishing workflows."],
+    ["MongoDB", "mongodb"], ["PostgreSQL", "postgresql"], ["Redis", "redis"],
+    ["Drizzle", "drizzle"], ["AWS S3", "s3"],
   ] },
   { label: "Applied AI", tools: [
-    ["OpenAI", "openai", "LLM-powered research and document-backed answers in Avana."],
-    ["LLM agents", "agents", "Multi-step tool use, model routing, memory and provider fallback."],
-    ["MCP", "mcp", "Scoped product tools shared by Blitzit’s in-app agent and external AI clients."],
-    ["RAG", "rag", "Vector search and retrieval for answers grounded in source documents."],
-    ["AI evals", "evals", "Golden datasets, LLM-as-judge and tool-selection checks."],
+    ["OpenAI", "openai"], ["LLM agents", "agents"], ["MCP", "mcp"],
+    ["RAG", "rag"], ["AI evals", "evals"],
   ] },
   { label: "Web & delivery", tools: [
-    ["React", "react", "Product interfaces and internal operations tools."],
-    ["Next.js", "nextdotjs", "Storefronts, AI products and the Dailicle reading experience."],
-    ["Docker", "docker", "Containerized development and service environments."],
-    ["Cloudflare", "cloudflare", "Infrastructure and deployment tooling."],
-    ["Git", "git", "Version control throughout the work."],
+    ["React", "react"], ["Next.js", "nextdotjs"], ["Docker", "docker"],
+    ["Cloudflare", "cloudflare"], ["Git", "git"],
   ] },
-];
+] as const;
+
+function ToolRow({label, tools}: (typeof groups)[number]) {
+  const id = useId();
+  const marker = useRef<SVGGElement>(null);
+  const center = useRef<number | null>(null);
+
+  function locate(event: PointerEvent<HTMLLIElement>) {
+    const point = marker.current;
+    if (!point) return;
+    const item = event.currentTarget;
+    const content = item.firstElementChild as HTMLElement;
+    // Start under the first label. Only glide between tools in the same row.
+    point.toggleAttribute("data-glide", center.current !== null && event.pointerType === "mouse");
+    center.current = content.offsetLeft + content.offsetWidth / 2;
+    point.style.transform = `translateX(${center.current}px)`;
+  }
+
+  function follow(event: PointerEvent<HTMLLIElement>) {
+    const point = marker.current;
+    if (!point || center.current === null || event.pointerType !== "mouse") return;
+    const x = event.currentTarget.offsetLeft + event.nativeEvent.offsetX;
+    point.toggleAttribute("data-glide", true);
+    point.style.transform = `translateX(${center.current + (x - center.current) * .24}px)`;
+  }
+
+  function pluck(event: PointerEvent<HTMLLIElement>) {
+    if (event.button !== 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const point = marker.current;
+    if (!point || center.current === null) return;
+    // Let the two halves of the pulse travel out independently of the cursor.
+    const line = point.ownerSVGElement!;
+    const origin = point.getCTM()?.e ?? center.current;
+    const reach = Math.min(line.clientWidth * .42, 290);
+    for (const wave of line.querySelectorAll("path[data-direction]")) {
+      const direction = Number(wave.getAttribute("data-direction"));
+      wave.getAnimations().forEach(animation => animation.cancel());
+      wave.animate([
+        {transform: `translateX(${origin}px) scaleY(.25)`, opacity: 0},
+        {opacity: .9, offset: .14},
+        {transform: `translateX(${origin + direction * reach}px) scaleY(1)`, opacity: 0},
+      ], {duration: 680, easing: "cubic-bezier(.22,.62,.3,1)"});
+    }
+    if (event.pointerType !== "mouse") {
+      event.currentTarget.firstElementChild?.animate([
+        {transform:"translateY(1px)"},
+        {transform:"translateY(-4px)", color:"var(--accent)", offset:.3},
+        {transform:"none"},
+      ], {duration:480, easing:"ease-out"});
+    }
+  }
+
+  return (
+    <div className={styles.row}>
+      <h3 id={id}>
+        <span>{label}</span>
+        <em aria-hidden="true">{label}</em>
+      </h3>
+      <ul aria-labelledby={id} onPointerLeave={() => { center.current = null; }}>
+        {tools.map(([name, icon]) => {
+          const custom = toolIcons[icon];
+          return (
+            <li key={name} onPointerEnter={locate} onPointerMove={follow} onPointerUp={pluck}>
+              <span>
+                {custom ? <custom.icon size={22} color={custom.color} aria-hidden="true"/>
+                  : <Image src={`/icons/stack/${icon}.svg`} width={22} height={22} alt=""/>}
+                {name}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <svg className={styles.rule} height="41" width="100%" aria-hidden="true">
+        <defs>
+          <linearGradient id={id + "-ink"} x1="-90" x2="90" gradientUnits="userSpaceOnUse">
+            <stop stopColor="var(--line)"/>
+            <stop offset=".5" stopColor="var(--accent)"/>
+            <stop offset="1" stopColor="var(--line)"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(0 20.5)">
+          <line x2="100%" stroke="var(--line)"/>
+          <g ref={marker} className={styles.marker}>
+            <rect x="-90" y="-.5" width="180" height="1" fill="var(--canvas)"/>
+            <path d="M-90 0 C-32 0 -29 -9 0 -9 S32 0 90 0" stroke={`url(#${id}-ink)`} fill="none" vectorEffect="non-scaling-stroke"/>
+            <circle r="3" fill="var(--accent)"/>
+          </g>
+          {[-1,1].map(direction => <path key={direction} data-direction={direction}
+            d="M-44 0 C-17 0 -14 -4 0 -4 S17 0 44 0" stroke={`url(#${id}-ink)`} fill="none" opacity="0"/>)}
+        </g>
+      </svg>
+    </div>
+  );
+}
 
 export function TechStack() {
-  const [selected, setSelected] = useState(groups[0].tools[0]);
   return (
     <div role="group" aria-label="Technology skills" className={styles.stack}>
-      {groups.map(({label, tools}) => (
-        <div key={label} className={styles.row} role="group" aria-label={label}>
-          <h3>{label}</h3>
-          {tools.map(tool => {
-            const [name, icon] = tool;
-            const Icon = toolIcons[icon]?.icon;
-            return (
-              <button key={name} type="button" onClick={() => setSelected(tool)}
-                aria-pressed={selected === tool} aria-controls="skill-description">
-                {Icon ? <Icon size={21} color={toolIcons[icon].color} aria-hidden="true"/>
-                  : <Image src={`/icons/stack/${icon}.svg`} width={21} height={21} alt=""/>}
-                {name}
-              </button>
-            );
-          })}
-        </div>
-      ))}
-      <div id="skill-description" className={styles.detail} aria-live="polite">
-        <svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true">
-          <path d="M0 2h3v3h3v2h3v3H6v2H3v3H0v-3h3v-2h3V7H3V5H0zM10 12h8v3h-8z"/>
-        </svg>
-        <strong>{selected[0]}</strong>
-        <span>{selected[2]}</span>
-      </div>
+      {groups.map(group => <ToolRow key={group.label} {...group}/>)}
     </div>
   );
 }

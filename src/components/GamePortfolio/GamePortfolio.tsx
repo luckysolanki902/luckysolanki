@@ -24,9 +24,6 @@ import {
   Sun,
   Sunrise,
   Sunset,
-  Gamepad2,
-  Volume2,
-  VolumeX,
   Play,
   RotateCcw,
   ExternalLink,
@@ -50,13 +47,15 @@ import {
   requestJump,
   spriteFrame,
   stepCharacter,
+  ROOM_PIPE,
   SPRITES,
   FRAMES,
 } from "./character";
 import styles from "./GamePortfolio.module.css";
 import { Skills } from "./Skills";
 import { useThemeStore } from "@/store/useThemeStore";
-import { RoomAudio } from "./audio";
+import { usePortfolioAudio } from "./usePortfolioAudio";
+import { SoundControl } from "./SoundControl";
 import { TaskArcade } from "../TaskArcade/TaskArcade";
 import { RoomAdventure } from "../TaskArcade/RoomAdventure";
 
@@ -83,11 +82,11 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   const [phase, setPhase] = useState<Phase>("room");
   const [section, setSection] = useState<Destination>("work");
   const [reduced, setReduced] = useState(false);
-  const [audioEnabled, setAudioEnabled] = useState(true);
+  const { audio, roomAudio, audioEnabled, setAudioEnabled, toggleAudio } = usePortfolioAudio();
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  const [roomVisible, setRoomVisible] = useState(true);
   const [roomGrown, setRoomGrown] = useState(false);
   const arcadeOpenRef = useRef(false);
-  const [roomAudio, setRoomAudio] = useState<RoomAudio | null>(null);
   const [ready, setReady] = useState(false);
   const readyRef = useRef(false);
   const [assetError, setAssetError] = useState(false);
@@ -121,7 +120,6 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   const revealStarted = useRef(0);
   const phaseRef = useRef<Phase>("room");
   const reducedRef = useRef(false);
-  const audio = useRef<RoomAudio | null>(null);
   const transitionTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealRef = useRef<(destination: Destination) => void>(() => {});
@@ -140,60 +138,10 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     phaseRef.current = value;
     setPhase(value);
   }, []);
-  const playTone = useCallback(() => { audio.current?.effect("discover"); }, []);
-  const toggleAudio = () => {
-    const engine = audio.current;
-    if (!engine) return;
-    const enabled = !(engine.sound || engine.music);
-    engine.configure({ sound: enabled, music: enabled });
-    setAudioEnabled(enabled);
-    try {
-      localStorage.setItem("lucky-audio", JSON.stringify({ sound: engine.sound, music: engine.music }));
-    } catch { /* Preferences still apply for this visit. */ }
-    if (enabled) {
-      engine.unlock();
-      engine.effect();
-    }
-  };
+  const playTone = useCallback(() => { roomAudio?.effect("discover"); }, [roomAudio]);
   useEffect(() => {
-    const engine = new RoomAudio();
-    audio.current = engine;
-    try {
-      const saved = JSON.parse(localStorage.getItem("lucky-audio") || "{}");
-      engine.sound = typeof saved?.sound === "boolean" ? saved.sound : true;
-      engine.music = typeof saved?.music === "boolean" ? saved.music : true;
-    } catch { /* Use defaults if storage is unavailable or invalid. */ }
-    const initializeAudio = requestAnimationFrame(() => {
-      setAudioEnabled(engine.sound || engine.music);
-      setRoomAudio(engine);
-    });
-    const unlock = (event: Event) => {
-      if (!(event.target instanceof Element && event.target.closest("[data-room-audio]"))) engine.unlock();
-    };
-    const onScroll = () => {
-      if (compact) engine.exploring = (viewport.current?.getBoundingClientRect().bottom ?? 1) < 0;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointerdown", unlock);
-    window.addEventListener("keydown", unlock);
-    document.addEventListener("visibilitychange", engine.visibility);
-    window.addEventListener("blur", engine.visibility);
-    window.addEventListener("focus", engine.visibility);
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-      document.removeEventListener("visibilitychange", engine.visibility);
-      window.removeEventListener("blur", engine.visibility);
-      window.removeEventListener("focus", engine.visibility);
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(initializeAudio);
-      engine.dispose();
-      audio.current = null;
-    };
-  }, [compact]);
-  useEffect(() => {
-    if (audio.current) audio.current.exploring = phase === "open" || phase === "revealing";
-  }, [phase]);
+    if (!compact) audio.current?.configure({ exploring: phase === "open" || phase === "revealing" });
+  }, [audio, compact, phase]);
   const openSection = useCallback(
     (destination: Destination) => {
       clearTransition();
@@ -413,15 +361,40 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   useLayoutEffect(() => {
     const element = viewport.current;
     if (!element) return;
+    const hero = compact && !!element.closest("#home");
+    const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+    let ownsKeyboard = element.contains(document.activeElement);
+    let pointerX = 0, pointerY = 0, progress = 0;
+    let panX = 0, panY = 0, zoom = 0;
+    const scrollCamera = () => {
+      progress = clamp(window.scrollY / Math.max(1, window.innerHeight), 0, 1);
+    };
+    const aimCamera = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || progress === 1 || motionPreference.matches) return;
+      pointerX = 1 - 2 * event.clientX / window.innerWidth;
+      pointerY = 1 - 2 * event.clientY / window.innerHeight;
+    };
+    const centerCamera = () => { pointerX = pointerY = 0; };
+    if (hero) {
+      window.addEventListener("scroll", scrollCamera, { passive: true });
+      window.addEventListener("pointermove", aimCamera, { passive: true });
+      document.documentElement.addEventListener("pointerleave", centerCamera);
+      window.addEventListener("blur", centerCamera);
+    }
+    let lookAhead = 0;
     const resize = () => {
+      if (hero) scrollCamera();
       const rect = element.getBoundingClientRect();
       geometry.current.width = rect.width;
       geometry.current.height = rect.height;
       geometry.current.scale = Math.max(
         rect.width / WORLD.width,
         rect.height / WORLD.height,
-        compact ? 0.36 : 0,
+        compact ? Math.min(0.36, rect.width / 920) : 0,
       );
+      // On narrow screens share the starting frame between the player and the pipe.
+      const visibleWidth = rect.width / geometry.current.scale;
+      lookAhead = compact ? Math.max(0, ROOM_PIPE.right + 82 - startX - visibleWidth / 2) : 0;
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -484,17 +457,34 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
         }
       } else accumulator = 0;
 
-      geo.offset = cameraOffset(m.x, geo.scale, geo.width);
+      geo.offset = cameraOffset(m.x + lookAhead, geo.scale, geo.width);
       if (worldEl.current) {
-        // Leave floor below the sprite for the two overlaid controls.
-        const floorSpace = Math.max(54, geo.height * 0.12);
-        const verticalOffset = compact ? Math.min(0, geo.height - floorSpace - WORLD.floor * geo.scale) : 0;
-        worldEl.current.style.transform = `translate(${geo.offset}px, ${verticalOffset}px) scale(${geo.scale})`;
+        // Leave the floor clear of the sound control at the lower right.
+        const floorSpace = Math.max(geo.width < 680 ? 60 : 54, geo.height * 0.12);
+        let y = compact ? Math.min(0, geo.height - floorSpace - WORLD.floor * geo.scale) : 0;
+        let x = geo.offset, scale = geo.scale;
+        if (hero && !motionPreference.matches) {
+          // Ease the idle camera around the floor. Keep physics and game controls in world space.
+          const idle = !ownsKeyboard && !arcadeOpenRef.current && target.current === null && m.grounded && !m.vx;
+          const blend = 1 - Math.exp(-elapsed / (idle ? 0.14 : 0.065));
+          const ease = (value: number, aim: number) => {
+            const delta = (idle ? aim : 0) - value;
+            return Math.abs(delta) < 0.00001 ? value + delta : value + delta * blend;
+          };
+          zoom = ease(zoom, 0.016 + progress * 0.036);
+          panX = ease(panX, pointerX * Math.min(9, geo.width * 0.007));
+          panY = ease(panY, pointerY * 3 + progress * geo.height * 0.05);
+          scale *= 1 + zoom;
+          x = clamp(x + (x - geo.width / 2) * zoom + panX, geo.width - WORLD.width * scale, 0);
+          const drift = geo.width < 680 ? Math.min(panY, floorSpace - 54) : panY;
+          y = clamp(y - WORLD.floor * geo.scale * zoom + drift, geo.height - WORLD.height * scale, 0);
+        }
+        worldEl.current.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       }
       if (actorEl.current) {
         actorEl.current.style.transform = `translate(${(m.x - 96).toFixed(2)}px, ${(WORLD.floor - SPRITES.baseline - m.z).toFixed(2)}px)`;
-        actorEl.current.dataset.animation =
-          phaseRef.current === "revealing" ? "interact" : m.animation;
+        const animation = phaseRef.current === "revealing" ? "interact" : m.animation;
+        if (actorEl.current.dataset.animation !== animation) actorEl.current.dataset.animation = animation;
       }
       if (shadowEl.current) {
         shadowEl.current.style.transform = `translate(${Math.round(m.x - 50)}px, ${WORLD.floor - 9}px) scale(${1 - Math.min(m.z / 1000, 0.45)})`;
@@ -520,48 +510,18 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     };
     animate(performance.now());
 
-    // TEMP: remove after the reported keyboard-scroll issue is confirmed fixed.
-    const inputLog: Record<string, unknown>[] = [];
-    Object.assign(window, { __gameInputLog: inputLog });
-    const debugInput = (type: string, details: Record<string, unknown> = {}) => {
-      const active = document.activeElement as HTMLElement | null;
-      const entry = { time: Math.round(performance.now()), type, scrollY: window.scrollY,
-        focus: active?.getAttribute("aria-label") || active?.id || active?.tagName,
-        ...details };
-      inputLog.push(entry);if(inputLog.length>150)inputLog.shift();
-      console.log("[game-input] " + JSON.stringify(entry));
-    };
-    let lastKeyAt = 0;
-    let lastScrollLog = 0;
-    const debugScroll = () => {
-      if(performance.now()-lastScrollLog<100)return;
-      lastScrollLog=performance.now();
-      debugInput("scroll", {sinceKeyMs:Math.round(performance.now()-lastKeyAt),roomTop:Math.round(element.getBoundingClientRect().top)});
-    };
-    debugInput("diagnostics-ready", {version:"scroll-trace-2"});
-    const debugKey = (event: KeyboardEvent) => {
-      if (!["Space","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","KeyA","KeyD","KeyW","KeyS","KeyE","Escape","Tab"].includes(event.code)) return;
-      lastKeyAt=performance.now();
-      setTimeout(()=>debugInput(event.type, {key:event.key,code:event.code,repeat:event.repeat,prevented:event.defaultPrevented}),0);
-    };
-    window.addEventListener("keydown", debugKey, true);
-    window.addEventListener("keyup", debugKey, true);
-    window.addEventListener("scroll", debugScroll, {passive:true});
-    let ownsKeyboard = false;
     let gameJumpHeld = false;
     let gameSpaceHeld = false;
     const focusIn = (event: FocusEvent) => {
       ownsKeyboard = element.contains(event.target as Node);
-      debugInput("focus-in", {ownsKeyboard});
     };
     const pointerDown = (event: PointerEvent) => {
       ownsKeyboard = element.contains(event.target as Node);
-      debugInput("pointer-down", {insideRoom:ownsKeyboard});
       if (!ownsKeyboard) clearKeys();
     };
     const keyDown = (event: KeyboardEvent) => {
       if (event.key === "Tab") { ownsKeyboard = false; clearKeys(); return; }
-      if (!readyRef.current || arcadeOpenRef.current) return;
+      if (!readyRef.current || arcadeOpenRef.current || !frameId) return;
       const focused = element.contains(document.activeElement);
       const focusDropped = document.activeElement === document.body;
       const rect = element.getBoundingClientRect();
@@ -634,10 +594,23 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       releaseJump(motion.current);
     };
     const focusOut = (event: FocusEvent) => {
-      debugInput("focus-out", {next:(event.relatedTarget as HTMLElement|null)?.tagName,gameJumpHeld});
       if (event.relatedTarget !== element) clearKeys();
     };
     const loseWindow = () => { gameSpaceHeld = false; gameJumpHeld = false; ownsKeyboard = false; clearKeys(); };
+    // Stop stepping the room below the fold. Resume just before it comes into view.
+    const visibility = hero ? new IntersectionObserver(([entry]) => {
+      setRoomVisible(entry.isIntersecting);
+      if (!entry.isIntersecting) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+        loseWindow();
+      } else if (!frameId) {
+        previous = 0;
+        ownsKeyboard = element.contains(document.activeElement);
+        frameId = requestAnimationFrame(animate);
+      }
+    }, { rootMargin: "96px 0px" }) : null;
+    visibility?.observe(element);
     document.addEventListener("focusin", focusIn, true);
     document.addEventListener("pointerdown", pointerDown, true);
     element.addEventListener("focusout", focusOut);
@@ -646,10 +619,12 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     window.addEventListener("blur", loseWindow);
     document.addEventListener("visibilitychange", clearKeys);
     return () => {
-      window.removeEventListener("keydown", debugKey, true);
-      window.removeEventListener("keyup", debugKey, true);
-      window.removeEventListener("scroll", debugScroll);
+      window.removeEventListener("scroll", scrollCamera);
+      window.removeEventListener("pointermove", aimCamera);
+      document.documentElement.removeEventListener("pointerleave", centerCamera);
+      window.removeEventListener("blur", centerCamera);
       observer.disconnect();
+      visibility?.disconnect();
       cancelAnimationFrame(frameId);
       document.removeEventListener("focusin", focusIn, true);
       document.removeEventListener("pointerdown", pointerDown, true);
@@ -659,7 +634,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       window.removeEventListener("blur", loseWindow);
       document.removeEventListener("visibilitychange", clearKeys);
     };
-  }, [compact]);
+  }, [audio, compact, startX]);
 
   async function copyEmail() {
     try {
@@ -717,7 +692,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
           </button>
           <button onClick={() => navigate("projects")}>Projects</button>
           <button onClick={() => navigate("skills")} aria-current={open && section === "skills" ? "page" : undefined}>Skills</button>
-          <Link href="/blog">Notes</Link>
+          <Link href="/blog">Blogs</Link>
           <a href="/resume.pdf" target="_blank" rel="noreferrer">
             Résumé <ArrowUpRight size={13} />
           </a>
@@ -743,6 +718,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
           <div
             className={styles.world}
             ref={worldEl}
+            data-camera=""
             onClick={(event) => {
               if (
                 !readyRef.current ||
@@ -756,10 +732,9 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
               updatePhase("room");
               setStarted(true);
               viewport.current?.focus({ preventScroll: true });
-              const rect = viewport.current!.getBoundingClientRect();
+              const rect = event.currentTarget.getBoundingClientRect();
               const x = clamp(
-                (event.clientX - rect.left - geometry.current.offset) /
-                  geometry.current.scale,
+                (event.clientX - rect.left) * WORLD.width / rect.width,
                 WORLD.minX,
                 WORLD.maxX,
               );
@@ -768,7 +743,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
             }}
           >
             {compact && ready && <RoomAdventure getCharacter={getRoomCharacter} audio={roomAudio} onEnter={enterArcade} onGrow={growRoomCharacter}
-              onMoveTo={moveRoomCharacter} suspended={arcadeOpen} reduced={reduced}/>}
+              onMoveTo={moveRoomCharacter} suspended={arcadeOpen || !roomVisible} reduced={reduced}/>}
             {(compact ? ["day", "night"] : periods).map((p) => (
               <div
                 key={p}
@@ -944,7 +919,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
                   >
                     Projects
                   </button>
-                  <Link href="/blog">Field notes ↗</Link>
+                  <Link href="/blog">Blogs ↗</Link>
                 </div>
                 <article className={styles.fieldNotebook}>
                   <div className={styles.notebookMargin} aria-hidden="true">
@@ -1233,12 +1208,6 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       </div>
 
       <footer className={styles.footer}>
-        {compact && (
-          <button type="button" className={styles.playArcade} disabled={!ready}
-            onClick={() => window.dispatchEvent(new Event("arcade-guide"))}>
-            <Gamepad2 size={21} aria-hidden="true"/> Play arcade
-          </button>
-        )}
         <nav className={styles.bottomNav} aria-label="Room destinations">
           <button onClick={() => navigate("skills")} aria-current={open && section === "skills" ? "page" : undefined}><Wrench size={18} /><span>Skills</span></button>
           <button
@@ -1268,16 +1237,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
             <Icon size={14} />
             {periodNames[period]}
           </span>
-          <button
-            type="button"
-            data-room-audio
-            onClick={toggleAudio}
-            aria-pressed={audioEnabled}
-            aria-label="Music and sound effects"
-            title={audioEnabled ? "Mute music and sound effects" : "Enable music and sound effects"}
-          >
-            {audioEnabled ? <Volume2 size={19} aria-hidden="true"/> : <VolumeX size={19} aria-hidden="true"/>}
-          </button>
+          <SoundControl ready={!!roomAudio} enabled={audioEnabled} toggle={toggleAudio}/>
         </div>
       </footer>
       {arcadeOpen && <TaskArcade audio={roomAudio} onExit={() => { arcadeOpenRef.current = false; setArcadeOpen(false); keys.current.clear(); if (roomAudio) setAudioEnabled(roomAudio.sound || roomAudio.music); }}/>}

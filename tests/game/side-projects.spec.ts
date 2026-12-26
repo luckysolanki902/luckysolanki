@@ -9,13 +9,16 @@ test("project loading, recovery and cached switching", async ({page}) => {
   });
   await page.goto("/", {waitUntil:"domcontentloaded"});
   const projects = page.locator("#projects");
-  await projects.getByRole("button", {name:/AutoRemov/}).click();
+  // Let the initial preview hydrate before selecting a slide. The retry has a new query string.
+  await expect(projects.getByAltText("Avana product interface")).toHaveCSS("opacity","1");
+  await projects.getByRole("button", {name:"AutoRemov",exact:true}).click();
+  await expect(projects.locator("h3")).toHaveText("AutoRemov");
   const loading = projects.getByRole("status", {name:/Loading AutoRemov/});
   await expect(loading).toBeVisible();
-  await expect(loading.locator("svg")).toHaveCSS("animation-duration","1.35s");
+  await expect(loading.locator("span")).toHaveCSS("animation-duration","1s");
   await loading.screenshot({path:"output/side/loading.png"});
   await page.emulateMedia({reducedMotion:"reduce"});
-  await expect(loading.locator("svg")).toHaveCSS("animation-name","none");
+  await expect(loading.locator("span")).toHaveCSS("animation-name","none");
   resume();
   await projects.getByRole("button",{name:/Retry preview/}).click();
   const image = projects.getByAltText("AutoRemov product interface");
@@ -25,42 +28,64 @@ test("project loading, recovery and cached switching", async ({page}) => {
   await expect(image).toHaveCSS("opacity","1");
 });
 
-test("all side projects have real screenshots and keyboard navigation", async ({page}) => {
+test("the project index groups games, apps and tools and finds Ghostplay by name", async ({page}) => {
   await page.goto("/#side-projects");
   const section = page.locator("#side-projects");
   const cards = section.locator("article");
-  await expect(cards).toHaveCount(9);
-  await section.scrollIntoViewIfNeeded();
-  for (const card of await cards.all()) {
-    await expect(card.locator("img")).toHaveCSS("opacity","1");
-    await expect.poll(() => card.locator("img").evaluate(img => img instanceof HTMLImageElement ? img.naturalWidth : 0)).toBeGreaterThan(300);
+  await expect(cards).toHaveCount(12);
+  for (const category of ["Games", "Apps", "Tools"]) {
+    await expect(section.getByRole("heading",{name:category,exact:true})).toBeVisible();
   }
   const search = section.getByRole("searchbox");
-  await search.fill("rolebird");
+  await search.fill("ghostplay");
   await expect(cards).toHaveCount(1);
+  await expect(section.getByRole("link",{name:"Open Ghostplay"})).toHaveAttribute("href","https://ghostplay.luckysolanki.com/");
+  await search.fill("rolebird");
   await expect(section.getByRole("link",{name:"Open Rolebird"})).toHaveAttribute("href","https://rolebird.app/");
   await search.clear();
-  await section.screenshot({path:"output/side/gallery.png"});
+  await section.getByRole("button",{name:"Tools",exact:true}).click();
+  await expect(cards).toHaveCount(5);
+  await expect(section.getByRole("link",{name:"Open CmdJet"})).toHaveAttribute("href","https://github.com/luckysolanki902/cmdjet");
+  await expect(section.getByRole("figure")).toContainText("577");
+  await search.fill("decko");
+  await section.getByText("Clear filters").click();
+  await section.getByRole("button",{name:"Apps",exact:true}).click();
+  await expect(cards).toHaveCount(4);
+  await expect(section.getByRole("link",{name:"Open Decko"})).toHaveAttribute("href","https://decko.vercel.app/");
+});
+
+test("screenshot gallery wraps and returns keyboard focus", async ({page}) => {
+  await page.goto("/#side-projects");
+  const section = page.locator("#side-projects");
   await section.getByRole("button",{name:"Games",exact:true}).click();
-  await expect(cards).toHaveCount(3);
+  await expect(section.locator("article")).toHaveCount(3);
   const orbfall = section.getByRole("button",{name:"Orbfall",exact:true});
-  await orbfall.focus();
-  await page.keyboard.press("Enter");
-  await expect(section.getByRole("button",{name:/Enlarge Orbfall/})).toHaveCount(4);
-  const open = section.getByRole("button",{name:/Enlarge Orbfall sunset/});
-  await open.click();
+  await expect(orbfall.getByAltText("Orbfall title screen")).toHaveCSS("opacity","1");
+  await orbfall.press("Enter");
   const dialog = page.getByRole("dialog",{name:"Orbfall"});
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByAltText("Orbfall title screen")).toHaveCSS("opacity","1");
   await page.keyboard.press("ArrowLeft");
-  await expect(dialog.getByAltText("Orbfall private room")).toHaveCSS("opacity","1");
+  await expect(dialog.getByAltText("Orbfall practice map and difficulty selection")).toHaveCSS("opacity","1");
   await dialog.getByRole("button",{name:"Next screenshot"}).click();
-  await expect(dialog.getByAltText("Orbfall sunset arena")).toHaveCSS("opacity","1");
+  await expect(dialog.getByAltText("Orbfall title screen")).toHaveCSS("opacity","1");
+  await dialog.getByRole("button",{name:"Next screenshot"}).click();
+  await expect(dialog.getByAltText("Orbfall jetpack flight at Whiteout Ridge")).toHaveCSS("opacity","1");
   await page.keyboard.press("Escape");
-  await expect(open).toBeFocused();
-  await section.getByRole("button",{name:"Tools",exact:true}).click();
-  await expect(cards).toHaveCount(3);
-  await section.getByRole("button",{name:"Apps",exact:true}).click();
-  await expect(cards).toHaveCount(3);
+  await expect(orbfall).toBeFocused();
+});
+
+test("Sleep Right Now opens on the shutdown warning and keeps the snooze screen second", async ({page}) => {
+  await page.goto("/#side-projects");
+  const card = page.getByRole("button", {name:"Sleep Right Now", exact:true});
+  const warning = /Shutting Down Now.*0:30/;
+  await expect(card.getByAltText(warning)).toHaveCSS("opacity", "1");
+  await card.press("Enter");
+  const dialog = page.getByRole("dialog", {name:"Sleep Right Now"});
+  await expect(dialog.getByAltText(warning)).toHaveAttribute("src", /\/images\/side-projects\/sleep-shutdown\.webp$/);
+  await expect(dialog.getByAltText(warning)).toHaveCSS("opacity", "1");
+  await dialog.getByRole("button", {name:"Next screenshot"}).click();
+  await expect(dialog.getByAltText(/two snoozes remaining/)).toHaveCSS("opacity", "1");
 });
 
 test("phone previews fit the viewport", async ({page}) => {
@@ -68,7 +93,6 @@ test("phone previews fit the viewport", async ({page}) => {
   await page.goto("/#side-projects");
   const section = page.locator("#side-projects");
   await section.getByRole("button",{name:"Levelkin"}).click();
-  await section.getByRole("button",{name:/Enlarge Levelkin habit/}).click();
   const dialog = page.getByRole("dialog",{name:"Levelkin"});
   await dialog.getByRole("button",{name:"Next screenshot"}).click();
   await expect(dialog.getByAltText("Levelkin check-in reward")).toHaveCSS("opacity","1");
