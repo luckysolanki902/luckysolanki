@@ -47,8 +47,13 @@
 .art[aria-expanded=false] .letter { opacity:0; }
 .art [data-arriving] .plane,
 .art [data-flying] :is(.plane,.letter) { opacity:0; }
-.art [data-flight] { pointer-events:none; text-anchor:middle; font:400 16px var(--font-display),sans-serif; }
-.art [data-arriving] [data-flight] { font:600 16px var(--mono); }
+.art > canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:var(--reading-height);
+  pointer-events:none;
+}
 .near { fill:color-mix(in srgb, var(--accent) 42%, var(--text)); }
 .far { fill:var(--accent); }
 .fold { fill:color-mix(in srgb, var(--accent) 70%, var(--canvas)); }

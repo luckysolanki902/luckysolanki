@@ -6,7 +6,7 @@ export function PageMotion() {
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const targets = document.querySelectorAll<HTMLElement>(
-      "#main-content > section:not(#home), #side-projects [data-shelf], #main-content > footer"
+      "#main-content > section:not(#home, #about), #side-projects [data-shelf], #main-content > footer"
     );
     const observer = new IntersectionObserver((entries) => {
       for (const {target, isIntersecting} of entries) {

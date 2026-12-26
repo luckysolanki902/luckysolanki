@@ -46,8 +46,8 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <section id="home" className={styles.hero}>
         <h1 aria-label="I build the hard parts of product software.">
-          <span><span>I build the <KineticType>hard parts</KineticType></span></span>{" "}
-          <span><span>of product software<span className={styles.stop}>.</span></span></span>
+          <span><span><span data-shine="">I build the</span> <KineticType>hard parts</KineticType></span></span>{" "}
+          <span><span><span data-shine="">of product software</span><span className={styles.stop}>.</span></span></span>
         </h1>
         <p className={styles.lead}>Backend &amp; AI engineer at <a href="#work">Blitzit <ArrowUpRight size={16} aria-hidden="true"/></a></p>
         <GamePortfolio compact/>
@@ -131,7 +131,10 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
         </ol>
       </section>
       <section id="about" className={`${styles.section} ${styles.about}`}>
-        <div><span className={styles.eyebrow}>Background</span><h2>Games were the <em>beginning.</em></h2></div>
+        <div>
+          <span className={styles.eyebrow}>Background</span>
+          <h2>Games were the <em>beginning.</em></h2>
+        </div>
         <div className={styles.originCopy}>
           <p>I started with a Unity game, then built the software behind our bike-wrap business. That path took me from a mechanical engineering degree to backend and AI systems. Still learning by building.</p>
           <Link href="/stories/journey">The longer story <ArrowUpRight size={14}/></Link>
@@ -142,7 +145,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
       <section id="contact" className={`${styles.section} ${styles.contact}`}>
         <div className={styles.invite}>
           <span className={styles.eyebrow}>05 &nbsp; / &nbsp; Contact</span>
-          <h2 aria-label="Let’s build the next thing.">Let’s build the <KineticType>next thing.</KineticType></h2>
+          <h2 aria-label="Let’s build the next thing."><span data-shine="">Let’s build the</span> <KineticType>next thing.</KineticType></h2>
           <p>Open to backend and applied AI engineering roles.</p>
           <p>Based in Lucknow, India (UTC+5:30).</p>
           <a href={`mailto:${socials.email}`}><Mail size={18}/> Say hello <ArrowUpRight size={17}/></a>

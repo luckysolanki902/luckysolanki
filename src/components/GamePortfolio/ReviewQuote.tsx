@@ -9,7 +9,7 @@ export function ReviewQuote({ text, name, affiliation }: { text: string; name: s
   const dialog = useRef<HTMLDialogElement>(null);
   const long = text.length > 245;
   const boundary = text.lastIndexOf(" ", 215);
-  const excerpt = long ? `${text.slice(0, boundary > 0 ? boundary : 215)}…` : text;
+  const excerpt = long ? `${text.slice(0, boundary > 0 ? boundary : 215).replace(/,$/, "")}…` : text;
 
   return <figure className={styles.review}>
     <div className={styles.reviewBubble}>

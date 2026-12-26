@@ -55,13 +55,13 @@ export function KineticType({ children }: { children: string }) {
       strength += (intensity - strength) * (1 - Math.exp(-dt / (intensity ? 74 : 120)));
       const still = Math.abs(strength - intensity) < .002 && Math.abs(x - target) < .001;
       if (still) strength = intensity;
-      // A single smooth crest. Tilt each glyph to match the slope on either side.
+      // Pull letters towards the passing spark. Neighbours tilt into its wake.
       centers.forEach((center, i) => {
         const dx = (center - x) * 5.6;
         const lift = strength * Math.exp(-dx * dx);
         const style = letters[i].style;
-        style.transform = lift < .001 ? "" : "translateY(" + (-.091 * lift) + "em) rotate(" + (10 * dx * lift) + "deg)";
-        style.color = lift < .001 ? "" : "color-mix(in srgb, var(--ink) " + (lift * 80) + "%, currentColor)";
+        style.transform = lift < .001 ? "" : `translate(${-.065 * dx * lift}em,${-.145 * lift}em) rotate(${16 * dx * lift}deg)`;
+        style.color = lift < .001 ? "" : "color-mix(in srgb, var(--ink) " + (lift * 94) + "%, currentColor)";
       });
       frame = still ? 0 : requestAnimationFrame(tick);
       if (still) last = 0;
@@ -96,6 +96,6 @@ export function KineticType({ children }: { children: string }) {
   }, [children]);
 
   return <em ref={ref} className={styles.ink} aria-hidden="true">{Array.from(children, (letter, i) =>
-    <span key={i} style={{ animationDelay: (85 + 23 * i) + "ms" }}>{letter}</span>
+    <span key={i} style={{ animationDelay: (85 + 39 * i) + "ms" }}>{letter}</span>
   )}</em>;
 }

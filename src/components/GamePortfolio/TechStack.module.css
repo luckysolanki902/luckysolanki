@@ -57,33 +57,46 @@
   left:0;
   bottom:-20px;
   pointer-events:none;
+  overflow:hidden;
 }
 .marker {
   opacity:0;
   transition:opacity .28s;
+  --lift:0;
+  --bend:0;
+  --turn:-65deg;
 }
-.marker[data-glide] { transition:opacity .28s, transform .32s var(--ease-out); }
+.marker[data-glide] { transition:opacity .28s, transform .36s var(--ease-out); }
 .marker path, .marker circle {
   transform-origin:0 0;
-  transition:transform .48s cubic-bezier(.2,.9,.25,1.22);
+  transition:transform .56s cubic-bezier(.2,.94,.25,1.34);
 }
-.marker path { transform:scaleY(0); }
+.arc { transform:scaleY(var(--bend)); }
+.marker circle { transform:translateY(var(--lift)); }
+.star {
+  transform:translateY(var(--lift)) rotate(var(--turn));
+  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 55%,transparent));
+}
+.row li:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+  border-radius:5px;
+  color:var(--text);
+}
+.row:has(li:focus-visible) .marker { opacity:1; --bend:1; --lift:-9px; --turn:0deg; }
 @media (hover:hover) and (pointer:fine) {
   .row:has(li:hover) h3 span { transform:translateY(-100%); opacity:0; }
   .row:has(li:hover) h3 em { transform:none; opacity:1; }
   .row li:hover { color:var(--text); }
   .row li:hover span { transform:translateY(-3px); }
   .row li:hover :is(img,svg) { transform:scale(1.24) rotate(-6deg); }
-  .row:has(li:hover) .marker { opacity:1; }
-  .row:has(li:hover) .marker path { transform:none; }
-  .row:has(li:hover) .marker circle { transform:translateY(-9px); }
+  .row:has(li:hover) .marker { opacity:1; --bend:1; --lift:-9px; --turn:0deg; }
 }
 .row li:active { color:var(--accent); }
 .row li:active span { transform:translateY(1px); transition-duration:.1s; }
 .row li:active :is(img,svg) { transform:scale(.94); transition-duration:.1s; }
-.row:has(li:active) .marker { opacity:1; }
-.row:has(li:active) .marker path { transform:scaleY(-.65); transition-duration:.12s; }
-.row:has(li:active) .marker circle { transform:translateY(5.85px); transition-duration:.12s; }
+.row:has(li:active) .marker { opacity:1; --bend:-.65; --lift:5.85px; --turn:135deg; }
+.row:has(li:active) .marker :is(path,circle) { transition-duration:.12s; }
 
 @media (prefers-reduced-motion:no-preference) {
   :where([data-enter="visible"]) .row { animation:rise .68s var(--ease-out) backwards; }
@@ -109,5 +122,6 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .row h3 span, .row li span, .row li :is(svg,img) { transform:none!important; opacity:1!important; }
-  .row h3 em, .marker { display:none; }
+  .row :is(h3 span,li) { transition:none; }
+  .row h3 em, .marker, .rule [data-direction] { display:none; }
 }

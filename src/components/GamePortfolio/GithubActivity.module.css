@@ -59,8 +59,8 @@
 }
 @keyframes preview { from { transform:scale(.95); opacity:0; } }
 .trail {
-  position:absolute; pointer-events:none; left:0; top:-28px;
-  width:100%; height:calc(100% + 56px);
+  position:absolute; pointer-events:none; left:0; top:-72px;
+  width:100%; height:calc(100% + 144px);
 }
 @media (prefers-reduced-motion:no-preference) {
   .heatmap:not([data-lit]) button[data-level],

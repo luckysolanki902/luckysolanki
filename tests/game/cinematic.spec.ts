@@ -65,3 +65,65 @@ test("type responds to the pointer and the camera settles for play", async ({pag
   await page.mouse.move(1100, 140, {steps:10});
   expect(await matrix()).toEqual(play);
 });
+
+test("the cursor leaves fading ink on headings and stays out of the arcade", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.clock.install();
+  await page.goto("/");
+  await expect(page.locator("#playable-room")).toHaveAttribute("data-ready","true");
+  await page.evaluate(() => document.fonts.ready);
+  const heading = page.locator("#home h1 [data-shine]").first();
+  await expect(heading).toBeVisible();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1600));
+  const canvas = page.locator("#top > div > canvas").first();
+  const ink = () => canvas.evaluate((el: HTMLCanvasElement) => {
+    if (!el.width) return false;
+    const pixels = el.getContext("2d")!.getImageData(0, 0, el.width, el.height).data;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return true;
+    return false;
+  });
+  const box = (await heading.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 15, y);
+  await page.clock.runFor(32);
+  await page.mouse.move(box.x + 110, y);
+  await page.clock.runFor(32);
+  expect(await ink()).toBe(true);
+  expect(await heading.evaluate(el => el.style.getPropertyValue("--shine"))).toMatch(/px$/);
+  const bounds = (await canvas.boundingBox())!;
+  expect(bounds.x + bounds.width / 2).toBeCloseTo(box.x + 110, 0);
+  await page.clock.runFor(620);
+  expect(await ink()).toBe(false);
+  await page.mouse.click(box.x + 110, y);
+  await page.clock.runFor(64);
+  expect(await ink()).toBe(true);
+  const room = (await page.locator("#playable-room").boundingBox())!;
+  await page.mouse.move(room.x + 75, room.y + 55);
+  await expect(page.locator("#top > [data-visible]")).toHaveCount(0);
+  expect(await ink()).toBe(false);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.mouse.move(box.x + 100, y);
+  await page.clock.runFor(64);
+  expect(await ink()).toBe(false);
+  await expect(canvas).toBeHidden();
+});
+
+test("Background stays still and has only one divider below the comics", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const about = page.locator("#about");
+  const heading = about.getByRole("heading", { name: "Games were the beginning." });
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await heading.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(heading).toBeVisible();
+    await expect(page.locator("#blogs ol")).toHaveCSS("border-bottom-width", "0px");
+    await expect(about).toHaveCSS("border-top-width", "1px");
+    await expect(about).not.toHaveAttribute("data-enter", /.+/);
+    await heading.locator("em").hover();
+    expect(await about.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await expect(page.locator("#about canvas, #top > [data-visible]")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});

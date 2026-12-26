@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { arrangeLetter, moveLetters, summonPlane } from "./letterMotion";
+import { arrangeLetter, letterMotion } from "./letterMotion";
 import styles from "./ContactBuild.module.css";
 
 // Each line is set to the width of a slice through one fold of the letter.
@@ -67,25 +67,26 @@ export function ContactBuild() {
   const art = useRef<SVGSVGElement>(null);
   const pathId = useId();
   const [open, setOpen] = useState(false);
-  const flight = useRef<ReturnType<typeof moveLetters>>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const flight = useRef<ReturnType<typeof letterMotion>>(undefined);
 
   useEffect(() => {
     const element = scene.current!;
     const svg = art.current!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    flight.current = letterMotion(svg, canvas.current!);
     const stop = () => flight.current?.clear();
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio >= .3 && !element.dataset.entered) {
         element.dataset.entered = "true";
         if (!motion.matches && svg.parentElement!.getAttribute("aria-expanded") === "false") {
-          flight.current = summonPlane(svg);
+          flight.current?.play("arrive");
         }
       } else if (!entry.isIntersecting) {
         delete element.dataset.entered;
         stop();
       }
     }, { threshold: [0, .3] });
-    observer.observe(element);
     motion.addEventListener("change", stop);
 
     // Pretext lays out the same words at the actual reading size for this width.
@@ -94,9 +95,11 @@ export function ContactBuild() {
       if (svg.hasAttribute("data-flying")) stop();
       arrangeLetter(svg, paragraphs, signature, postmark);
     };
+    layout();
+    observer.observe(element);
     const resize = new ResizeObserver(layout);
     resize.observe(svg);
-    void document.fonts.ready.then(layout);
+    if (document.fonts.status === "loading") void document.fonts.ready.then(layout);
     return () => {
       observer.disconnect();
       resize.disconnect();
@@ -106,15 +109,8 @@ export function ContactBuild() {
   }, []);
 
   function toggle() {
-    const svg = art.current!;
-    if (svg.hasAttribute("data-arriving")) flight.current?.clear();
-    if (!svg.querySelector("[data-letter] text")) arrangeLetter(svg, paragraphs, signature, postmark);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      flight.current?.clear();
-    } else if (svg.hasAttribute("data-flying")) {
-      flight.current?.reverse();
-    } else {
-      flight.current = moveLetters(svg, open);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      flight.current?.play(open ? "fold" : "open");
     }
     setOpen(!open);
   }
@@ -137,8 +133,8 @@ export function ContactBuild() {
             <text data-ink="" className={styles.postmark} transform="translate(250 174) rotate(-28.6)">{postmark}</text>
           </g>
           <g data-letter="" className={styles.letter}/>
-          <g data-flight=""/>
         </svg>
+        <canvas ref={canvas} width="0" height="0" aria-hidden="true"/>
       </button>
       <span hidden id={pathId + "-copy"}>{postmark}. {paragraphs.join(" ")} {signature}</span>
     </div>
