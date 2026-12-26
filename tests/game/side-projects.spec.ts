@@ -176,8 +176,13 @@ test("a first day can be graphed while another package awaits npm's first report
   const petal = page.locator("#petal-workspace figure");
   await expect(petal).toContainText(/pending|waiting|first report/i);
   await expect(petal.locator('svg[role="img"], strong')).toHaveCount(0);
+  await petal.scrollIntoViewIfNeeded();
+  await expect(petal.getByAltText(/Petal live sessions/)).not.toHaveJSProperty("naturalWidth", 0);
   await petal.getByRole("button", {name:"Petal", exact:true}).click();
-  await expect(page.getByRole("dialog", {name:"Petal"})).toBeVisible();
+  const viewer = page.getByRole("dialog", {name:"Petal"});
+  await expect(viewer.getByAltText(/Petal live sessions/)).toHaveCSS("opacity", "1");
+  await viewer.getByRole("button", {name: "Next screenshot"}).click();
+  await expect(viewer.getByAltText(/Petal handoff/)).toHaveCSS("opacity", "1");
 });
 
 test("webpilot keeps its install command available when npm statistics fail", async ({page}) => {

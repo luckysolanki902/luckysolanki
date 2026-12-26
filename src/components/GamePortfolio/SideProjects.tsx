@@ -37,8 +37,11 @@ const npmProjects = [
   },
   {
     name: "Petal", npm: "petal-workspace", category: "Tools", url: github + "petal",
-    summary: "A local task board showing what your coding agents changed, tested and left unfinished.",
-    screens: [["petal", "Petal project board"], ["petal-details", "Petal task details"]],
+    summary: "A local dashboard showing which coding agents need your input and what’s ready for review.",
+    screens: [
+      ["petal", "Petal live sessions with Claude awaiting input, Codex ready for review and two agents running"],
+      ["petal-details", "Petal handoff showing findings, changes and test results for an OAuth callback"],
+    ],
   },
 ] satisfies Project[];
 const projects: Project[] = [
