@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, FileText } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { inserts, issueDate, notes, reactions, stories, type Issue, type Shot } from "./issues";
-import { Panel } from "./Panel";
+import { issueDate, notes, stories, type Issue, type Shot } from "./issues";
+import { Panel, panelSource } from "./Panel";
 import styles from "./ComicReader.module.css";
 
 const narrow = "(max-width: 760px)";
@@ -19,21 +19,10 @@ function subscribeHash(notify: () => void) {
 }
 
 function Frame({ shot, issue }: { shot: Shot; issue: Issue }) {
-  const { art, caption, say, think, fx, end, alt } = shot;
-  const index = reactions.findIndex(key => key === art);
-  const isPortrait = index >= 0;
-  const grid = isPortrait ? 3 : 4;
-  const slot = isPortrait ? index : inserts.findIndex(key => key === art);
-  const size = 1254 / grid;
+  const { art, caption, say, think, fx, end } = shot;
   return (
     <div className={styles.frame} data-art={art} data-wide={typeof art === "number" || undefined}>
-      {typeof art === "number" ? <Panel issue={issue} index={art} alt={alt}/> : (
-        <svg width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
-          viewBox={[slot % grid * size + 9, Math.floor(slot / grid) * size + 9, size - 18, size - 18].join(" ")}>
-          <image href={isPortrait ? "/images/notes/reactions-anime.webp" : "/images/notes/inserts.webp"}
-            width="1254" height="1254"/>
-        </svg>
-      )}
+      <Panel issue={issue} shot={shot}/>
       {caption && <span className={styles.caption}>{caption}</span>}
       {fx && <span className={styles.sound}>{fx}</span>}
       {(say || think) && <span className={styles.balloon} data-thought={!!think}>{say || think}</span>}
@@ -55,6 +44,15 @@ export function ComicReader({issue, children}: {issue: Issue; children: ReactNod
   const current = Math.floor(position.page / step) * step;
   const start = useRef<{x:number; y:number} | null>(null);
   const book = useRef<HTMLDivElement>(null);
+  const warmNext = () => {
+    for (const shots of pages.slice(current + step, current + 2 * step)) {
+      for (const { art } of shots) {
+        const image = new Image();
+        image.fetchPriority = "low";
+        image.src = panelSource(issue, art);
+      }
+    }
+  };
 
   // Links to specific chapters still open the original case study.
   useEffect(() => {
@@ -107,6 +105,7 @@ export function ComicReader({issue, children}: {issue: Issue; children: ReactNod
         {!full && <>
           <div className={styles.book} ref={book} data-turn={direction}
             onTouchStart={e => {
+              warmNext();
               const finger = e.touches[0];
               start.current = e.touches.length === 1 ? {x:finger.clientX, y:finger.clientY} : null;
             }}
@@ -140,7 +139,8 @@ export function ComicReader({issue, children}: {issue: Issue; children: ReactNod
             </button>
             <span role="status">{current+1}{!single && "–" + (current+2)} / {pages.length}</span>
             {end ? <Link href={next.href}>{next === notes[0] ? "First issue" : "Next issue"} <ArrowRight size={18}/></Link> :
-              <button type="button" data-comic-turn onClick={()=>turn(current+step)}>Next page <ArrowRight size={18}/></button>}
+              <button type="button" data-comic-turn onPointerEnter={warmNext} onFocus={warmNext}
+                onClick={()=>turn(current+step)}>Next page <ArrowRight size={18}/></button>}
           </nav>
         </>}
       </div>

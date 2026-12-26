@@ -100,7 +100,7 @@
   background:#fcf1de;
 }
 .frame[data-wide] { grid-column:span 2; }
-.frame > svg { position:absolute; inset:0; }
+.frame > img { object-fit:cover; }
 .caption, .ending {
   position:absolute;
   max-width:94%;
@@ -229,6 +229,8 @@
   100% { visibility:visible; z-index:3; transform:rotateY(0); }
 }
 @media (max-width:760px) {
+  /* Until hydration picks the phone layout, suppress the second sheet. */
+  .page[data-page="1"][data-state="current"] + .page[data-page="2"][data-state="current"] { display:none; }
   .page { aspect-ratio:.77; }
   .frames { font-size:max(11.5px,3.86cqw); }
   .frame[data-wide] .balloon { max-width:48%; }

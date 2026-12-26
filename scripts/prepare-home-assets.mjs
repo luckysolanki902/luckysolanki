@@ -1,5 +1,5 @@
 // Run with Node after replacing a source sheet, job icon or monitor screenshot.
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
 
 // Keep the original atlas geometry and exact alpha for every animation frame.
@@ -30,16 +30,34 @@ for (const [name, source] of [["blitzit", "public/icons/blitzit.png"], ["maddycu
   await sharp(source).resize(96).webp({ lossless: true }).toFile(`public/icons/${name}-job.webp`);
 }
 
-// The blog shelf uses the entire first panel. Home thumbnails are at most 124px.
-for (const [name, left, top, width, height] of [
-  ["blitzit", 9, 8, 610, 420],
-  ["journey", 11, 10, 608, 400],
-  ["ai", 10, 8, 607, 399],
-]) {
-  const panel = sharp(`public/images/notes/${name}-anime.webp`).extract({ left, top, width, height });
-  await panel.clone().webp({ quality: 87 }).toFile(`public/images/notes/${name}-shelf.webp`);
-  await panel
-    .resize(372)
-    .webp({ quality: 85 })
-    .toFile(`public/images/notes/${name}-cover.webp`);
+// Crop each panel once, excluding the print gutters used by the source sheets.
+const sheets = {
+  blitzit: { cols: [9, 619, 636, 1245], rows: [8, 428, 443, 821, 837, 1245] },
+  journey: { cols: [11, 619, 636, 1242], rows: [10, 410, 427, 824, 842, 1243] },
+  ai: { cols: [10, 617, 636, 1243], rows: [8, 407, 427, 823, 843, 1242] },
+};
+const dir = "public/images/notes";
+await mkdir(`${dir}/panels`, { recursive: true });
+for (const [issue, { cols, rows }] of Object.entries(sheets)) {
+  for (let index = 0; index < 6; index++) {
+    const col = index % 2 * 2, row = index - index % 2;
+    const left = cols[col], top = rows[row];
+    const panel = sharp(`${dir}/${issue}-anime.webp`).extract({
+      left, top, width: cols[col + 1] - left, height: rows[row + 1] - top,
+    });
+    // The shelf and the first spread share the same opening panel.
+    const target = index ? `panels/${issue}-${index}` : `${issue}-shelf`;
+    await panel.clone().webp({ quality: 87 }).toFile(`${dir}/${target}.webp`);
+    if (!index) await panel.resize(372).webp({ quality: 85 }).toFile(`${dir}/${issue}-cover.webp`);
+  }
+}
+for (const [source, name, grid] of [["inserts", "insert", 4], ["reactions-anime", "reaction", 3]]) {
+  const size = 1254 / grid;
+  for (let index = 0; index < grid * grid; index++) {
+    const left = Math.round((index % grid) * size + 9);
+    const top = Math.round(Math.floor(index / grid) * size + 9);
+    const width = Math.round(size - 18);
+    await sharp(`${dir}/${source}.webp`).extract({ left, top, width, height: width })
+      .webp({ quality: 87 }).toFile(`${dir}/panels/${name}-${index}.webp`);
+  }
 }

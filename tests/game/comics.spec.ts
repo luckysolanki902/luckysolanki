@@ -38,18 +38,28 @@ test("each spread turns in both directions, with lettering and a working full-te
     await expect(page).toHaveURL(new RegExp(path + "$"));
     const status = page.getByRole("status");
     const frames = page.locator('[data-state="current"] [data-art]');
+    const checkSpread = async () => {
+      const images = frames.locator("img");
+      await expect(images).toHaveCount(6);
+      await expect.poll(() => images.evaluateAll(items => items.every(item =>
+        item instanceof HTMLImageElement && item.complete && item.naturalWidth > 0
+      ))).toBe(true);
+    };
     await expect(frames).toHaveCount(6);
     await expect(status).toHaveText("1–2 / 6");
+    await checkSpread();
     await expect(page.getByRole("button", {name:"Previous page"})).toBeDisabled();
     await page.getByRole("button", {name:"Next page"}).click();
     await expect(status).toHaveText("3–4 / 6");
     await expect(page.locator('[data-state="previous"]')).toHaveCount(0);
     await expect(page.locator('[data-page="3"]')).toBeVisible();
+    await checkSpread();
     await page.keyboard.press("ArrowLeft");
     await expect(status).toHaveText("1–2 / 6");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
     await expect(status).toHaveText("5–6 / 6");
+    await checkSpread();
     await expect(page.locator('[data-state="previous"]')).toHaveCount(0);
     await expect(frames).toHaveCount(6);
     await page.getByRole("link", {name:/Full case study|Full text/}).click();
