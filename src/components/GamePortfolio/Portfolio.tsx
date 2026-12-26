@@ -52,9 +52,9 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
         <p className={styles.lead}>Backend &amp; AI engineer at <a href="#work">Blitzit <ArrowUpRight size={16} aria-hidden="true"/></a></p>
         <GamePortfolio compact/>
       </section>
-      <section id="work" className={styles.section}>
+      <section id="work" className={`${styles.section} ${styles.work}`}>
         <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>01 &nbsp; / &nbsp; Experience</span><h2>Where I’ve worked.</h2></div></div>
-        <div className={styles.jobs}>
+        <div>
           {experience.map((job, i) => <details key={job.company} className={styles.job}>
             <summary>
               <span className={`${styles.jobLogo} ${i === 0 ? styles.transparentLogo : ""}`}>
@@ -97,7 +97,8 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
           </details>)}
         </div>
       </section>
-      {testimonials.length > 0 && <section className={styles.section} id="reviews">
+      <GithubActivity/>
+      {testimonials.length > 0 && <section id="reviews" className={`${styles.section} ${styles.recommendations}`}>
         <div className={styles.sectionHeading}>
           <div><span className={styles.eyebrow}>Recommendations</span><h2>In their words.</h2></div>
         </div>
@@ -107,12 +108,23 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
           ))}
         </div>
       </section>}
-      <section id="skills" className={styles.section}>
+      <ProjectShowcase/>
+      <section id="skills" className={`${styles.section} ${styles.skills}`}>
         <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>02 &nbsp; / &nbsp; Toolkit</span><h2>Tech I work with.</h2></div></div>
         <TechStack/>
       </section>
-      <ProjectShowcase/>
       <SideProjects/>
+      <section id="about" className={`${styles.section} ${styles.about}`}>
+        <div>
+          <span className={styles.eyebrow}>Background</span>
+          <h2>Games were the <em>beginning.</em></h2>
+        </div>
+        <div className={styles.originCopy}>
+          <p>I started with a Unity game, then built the software behind our bike-wrap business. That path took me from a mechanical engineering degree to backend and AI systems. Still learning by building.</p>
+          <Link href="/stories/journey">The longer story <ArrowUpRight size={14}/></Link>
+          <a href="#playable-room">Play the arcade <ArrowUp size={14}/></a>
+        </div>
+      </section>
       <section id="blogs" className={styles.section}>
         <div id="notes" className={styles.sectionHeading}>
           <div><span className={styles.eyebrow}>04 &nbsp; / &nbsp; Blogs</span><h2>Technical comics.</h2></div>
@@ -130,18 +142,6 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
           ))}
         </ol>
       </section>
-      <section id="about" className={`${styles.section} ${styles.about}`}>
-        <div>
-          <span className={styles.eyebrow}>Background</span>
-          <h2>Games were the <em>beginning.</em></h2>
-        </div>
-        <div className={styles.originCopy}>
-          <p>I started with a Unity game, then built the software behind our bike-wrap business. That path took me from a mechanical engineering degree to backend and AI systems. Still learning by building.</p>
-          <Link href="/stories/journey">The longer story <ArrowUpRight size={14}/></Link>
-          <a href="#playable-room">Play the arcade <ArrowUp size={14}/></a>
-        </div>
-      </section>
-      <GithubActivity/>
       <section id="contact" className={`${styles.section} ${styles.contact}`}>
         <div className={styles.invite}>
           <span className={styles.eyebrow}>05 &nbsp; / &nbsp; Contact</span>

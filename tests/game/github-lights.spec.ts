@@ -11,6 +11,30 @@ test.beforeEach(async ({page}) => {
   await page.route("**/api/github-activity", route => route.fulfill({json: {days, total}}));
 });
 
+test("activity fits below experience with space on both sides of the calendar", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/#work");
+  const section = page.locator("#github");
+  const calendar = section.getByRole("group");
+  await expect(calendar).toBeVisible();
+  await expect(page.locator("#work details").last().locator("..")).toHaveCSS("border-bottom-width", "0px");
+  await expect(section).toHaveCSS("border-top-width", "0px");
+  await expect(page.locator("#side-projects")).toHaveCSS("border-top-width", "0px");
+  for (const width of [1470, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = (await section.boundingBox())!;
+    const title = (await section.getByRole("heading").boundingBox())!;
+    const grid = (await calendar.boundingBox())!;
+    const link = (await section.getByRole("link").boundingBox())!;
+    const padding = width > 1024 ? 60 : 40;
+    expect(Math.min(title.y, grid.y) - box.y).toBeGreaterThanOrEqual(padding);
+    expect(box.y + box.height - (link.y + link.height)).toBeGreaterThanOrEqual(padding);
+    if (width > 1024) expect(title.x + title.width).toBeLessThan(grid.x);
+    else expect(title.y + title.height).toBeLessThan(grid.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 test("the GitHub trail reveals each day, clears the canvas and replays on re-entry", async ({page}) => {
   await page.clock.install();
   await page.emulateMedia({reducedMotion: "no-preference"});
@@ -72,10 +96,10 @@ test("hover previews one day, click pins it, and Escape or an outside click dism
   const section = page.locator("#github");
   const day = section.locator("button[data-level]").nth(197);
   const heading = section.getByRole("heading");
-  const caption = section.getByText(/contributions in the last year/);
+
   const tip = page.getByRole("tooltip");
-  await expect(caption).toContainText(total.toLocaleString("en-US"));
-  const summary = await caption.innerText();
+  const summary = `${total.toLocaleString("en-US")} contributions in the last year`;
+  await expect(heading).toHaveText(summary);
   await day.hover();
   await expect(tip).toBeVisible();
   await expect(tip).toContainText("Jul 17, 2025");
@@ -93,7 +117,7 @@ test("hover previews one day, click pins it, and Escape or an outside click dism
   await heading.hover();
   await expect(day).toHaveAttribute("aria-pressed", "true");
   await expect(tip).toContainText("Jul 17, 2025");
-  await expect(caption).toHaveText(summary);
+  await expect(heading).toHaveText(summary);
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
   await expect(day).toHaveAttribute("aria-pressed", "false");

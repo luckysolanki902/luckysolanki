@@ -28,8 +28,40 @@ test("project loading, recovery and cached switching", async ({page}) => {
   await expect(image).toHaveCSS("opacity","1");
 });
 
+test("three featured previews expand to a searchable index and collapse without stale filters", async ({page}) => {
+  await page.goto("/#side-projects");
+  const section = page.locator("#side-projects");
+  const toggle = section.locator('[aria-controls="project-list"]');
+  const cards = section.locator("article");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({width, height: 844});
+    await expect(cards).toHaveCount(3);
+    await expect(cards.getByRole("heading")).toHaveText(["Rolebird", "Switchboard AI", "Orbfall"]);
+    await expect(section.getByRole("searchbox")).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-expanded","false");
+    await section.getByRole("button", {name:"Rolebird", exact:true}).click();
+    await expect(page.getByRole("dialog", {name:"Rolebird"})).toBeVisible();
+    await page.keyboard.press("Escape");
+    const last = (await cards.last().boundingBox())!;
+    const button = (await toggle.boundingBox())!;
+    expect(button.y).toBeGreaterThan(last.y + last.height);
+    expect(Math.abs(button.x + button.width / 2 - width / 2)).toBeLessThan(2);
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded","true");
+    await expect(cards).toHaveCount(12);
+    await section.getByRole("button", {name:"Tools", exact:true}).click();
+    await section.getByRole("searchbox").fill("CmdJet");
+    await expect(cards).toHaveCount(1);
+    await section.getByRole("button", {name:"Show fewer"}).click();
+    await expect(toggle).toBeFocused();
+    await expect(cards).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 test("the project index groups games, apps and tools and finds Ghostplay by name", async ({page}) => {
   await page.goto("/#side-projects");
+  await page.getByRole("button", {name:"Show all 12 projects"}).click();
   const section = page.locator("#side-projects");
   const cards = section.locator("article");
   await expect(cards).toHaveCount(12);
@@ -56,6 +88,7 @@ test("the project index groups games, apps and tools and finds Ghostplay by name
 
 test("screenshot gallery wraps and returns keyboard focus", async ({page}) => {
   await page.goto("/#side-projects");
+  await page.getByRole("button", {name:"Show all 12 projects"}).click();
   const section = page.locator("#side-projects");
   await section.getByRole("button",{name:"Games",exact:true}).click();
   await expect(section.locator("article")).toHaveCount(3);
@@ -77,6 +110,7 @@ test("screenshot gallery wraps and returns keyboard focus", async ({page}) => {
 
 test("Sleep Right Now opens on the shutdown warning and keeps the snooze screen second", async ({page}) => {
   await page.goto("/#side-projects");
+  await page.getByRole("button", {name:"Show all 12 projects"}).click();
   const card = page.getByRole("button", {name:"Sleep Right Now", exact:true});
   const warning = /Shutting Down Now.*0:30/;
   await expect(card.getByAltText(warning)).toHaveCSS("opacity", "1");
@@ -91,6 +125,7 @@ test("Sleep Right Now opens on the shutdown warning and keeps the snooze screen 
 test("phone previews fit the viewport", async ({page}) => {
   await page.setViewportSize({width:360,height:780});
   await page.goto("/#side-projects");
+  await page.getByRole("button", {name:"Show all 12 projects"}).click();
   const section = page.locator("#side-projects");
   await section.getByRole("button",{name:"Levelkin"}).click();
   const dialog = page.getByRole("dialog",{name:"Levelkin"});

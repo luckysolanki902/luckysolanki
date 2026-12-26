@@ -92,7 +92,7 @@ function Calendar({ data }: { data: Activity }) {
     (event.currentTarget.children[start + index] as HTMLButtonElement).focus();
   }
 
-  return <>
+  return (
     <div className={styles.calendar}>
       <div className={styles.heatmapScroll}>
         <div ref={grid} className={styles.heatmap} role="group" aria-label={`${data.total.toLocaleString("en-US")} contributions over the last year`}
@@ -124,13 +124,7 @@ function Calendar({ data }: { data: Activity }) {
         {selection.pinned ? <Pin size={15} aria-hidden="true"/> : <i aria-hidden="true" data-shade={day.level}/>}
       </div>}
     </div>
-    <div className={styles.activityCaption}>
-      <p><strong>{data.total.toLocaleString("en-US")}</strong> contributions in the last year</p>
-      <span className={styles.legend} aria-hidden="true">
-        Less {[0, 1, 2, 3, 4].map(level => <i key={level} data-shade={level}/>)} More
-      </span>
-    </div>
-  </>;
+  );
 }
 
 export function GithubActivity() {
@@ -156,17 +150,27 @@ export function GithubActivity() {
   }, []);
 
   return (
-    <section id="github" className={layout.section} aria-label="GitHub activity">
-      <div className={layout.sectionHeading}>
-        <div><span className={layout.eyebrow}>Building, one day at a time</span><h2>On GitHub.</h2></div>
-        <a href="https://github.com/luckysolanki902">View GitHub ↗</a>
+    <section id="github" className={styles.activity} aria-label="GitHub activity">
+      <div className={styles.summary}>
+        <span className={layout.eyebrow}>GitHub activity</span>
+        <h2>
+          <strong>{data ? data.total.toLocaleString("en-US") : "—"}</strong>{" "}
+          <span>contributions in the last year</span>
+        </h2>
       </div>
-      {data ? <Calendar data={data}/> : <>
-        <div className={styles.heatmapScroll}>
-          <p className={styles.heatmapFallback}>{failed ? "The calendar is unavailable right now. Your GitHub profile is still one click away." : "Loading the contribution calendar…"}</p>
+      <div className={styles.chart}>
+        {data ? <Calendar data={data}/> : (
+          <div className={styles.heatmapScroll}>
+            <p className={styles.heatmapFallback}>{failed ? "The calendar is unavailable right now." : "Loading the contribution calendar…"}</p>
+          </div>
+        )}
+        <div className={styles.activityCaption}>
+          <a href="https://github.com/luckysolanki902">View GitHub ↗</a>
+          {data && <span className={styles.legend} aria-hidden="true">
+            Less {[0, 1, 2, 3, 4].map(level => <i key={level} data-shade={level}/>)} More
+          </span>}
         </div>
-        <p className={styles.activityCaption}>Public contribution activity from GitHub</p>
-      </>}
+      </div>
     </section>
   );
 }

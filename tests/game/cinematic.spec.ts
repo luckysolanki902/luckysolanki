@@ -108,7 +108,24 @@ test("the cursor leaves fading ink on headings and stays out of the arcade", asy
   await expect(canvas).toBeHidden();
 });
 
-test("Background stays still and has only one divider below the comics", async ({ page }) => {
+test("the visual and reading order place GitHub after work and Background before comics", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const expected = [
+    "home", "work", "github", ...(await page.locator("#reviews").count() ? ["reviews"] : []),
+    "projects", "skills", "side-projects", "about", "blogs", "contact",
+  ];
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const sections = await page.locator("#main-content > section").evaluateAll(nodes =>
+      nodes.map(node => ({ id: node.id, top: node.getBoundingClientRect().top }))
+    );
+    expect(sections.map(section => section.id)).toEqual(expected);
+    expect(sections.sort((a, b) => a.top - b.top).map(section => section.id)).toEqual(expected);
+  }
+});
+
+test("Background stays still and has a single divider on each side", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
@@ -118,8 +135,11 @@ test("Background stays still and has only one divider below the comics", async (
     await page.setViewportSize({ width, height: 800 });
     await heading.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(heading).toBeVisible();
-    await expect(page.locator("#blogs ol")).toHaveCSS("border-bottom-width", "0px");
+    await expect(page.locator("#side-projects")).toHaveCSS("border-bottom-width", "0px");
     await expect(about).toHaveCSS("border-top-width", "1px");
+    await expect(about).toHaveCSS("border-bottom-width", "0px");
+    await expect(page.locator("#blogs")).toHaveCSS("border-top-width", "1px");
+    await expect(page.locator("#blogs ol")).toHaveCSS("border-bottom-width", "0px");
     await expect(about).not.toHaveAttribute("data-enter", /.+/);
     await heading.locator("em").hover();
     expect(await about.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);

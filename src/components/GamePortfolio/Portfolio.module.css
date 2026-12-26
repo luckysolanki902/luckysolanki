@@ -178,14 +178,17 @@
   .roomHelp { margin-top:10px; }
 }
 .page > section { scroll-margin-top:0; }
-.page > section:not(:first-child) { padding-block:clamp(64px,7.2vw,116px); }
+.page { --section-space:clamp(64px,7.2vw,116px); }
+.page > section:not(:first-child) { padding-block:var(--section-padding,var(--section-space)); }
+.work { --section-padding:45px 0; }
+.recommendations { --section-padding:48px var(--section-space); }
 .section { border-top:1px solid var(--line); }
 .sectionHeading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:clamp(26px,3vw,46px); }
 .eyebrow { display:flex; align-items:center; gap:10px; color:var(--muted); font:11px/1.3 var(--mono); letter-spacing:.11em; text-transform:uppercase; margin-bottom:20px; }
 .eyebrow::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--accent); }
 .sectionHeading h2,.about h2,.contact h2 { font:500 clamp(36px,4.25vw,64px)/1.08 var(--font-display), sans-serif; letter-spacing:-.06em; }
 .sectionHeading > a { flex:none; font-size:14px; padding-bottom:4px; }
-.jobs { border-bottom:1px solid var(--line); }
+.skills { --section-padding:var(--section-space) 0; }
 .job { border-top:1px solid var(--line); }
 .job summary { cursor:pointer; display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:clamp(18px,2vw,36px); padding:30px 0; list-style:none; }
 .job summary::-webkit-details-marker { display:none; }
@@ -305,7 +308,8 @@
   .footer { flex-wrap:wrap; }
 }
 @media (max-width:720px) {
-  .page > section:not(:first-child) { padding-block:50px; }
+  .page { --section-space:50px; }
+  .work { --section-padding:36px 0; }
   .eyebrow { font-size:10px; margin-bottom:13px; }
   .sectionHeading h2,.about h2 { font-size:clamp(30px,7vw,40px); }
   .sectionHeading>a { font-size:12px; }

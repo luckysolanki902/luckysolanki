@@ -3,7 +3,7 @@
 import { useRef, useState, type TouchEvent } from "react";
 import Image from "next/image";
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Expand, Gamepad2,
+  ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, Expand, Gamepad2,
   LayoutGrid, PanelsTopLeft, Search, Terminal, X,
 } from "lucide-react";
 import { ProjectPreview } from "./ProjectPreview";
@@ -94,6 +94,7 @@ const projects: Project[] = [
     screens: [["chess", "Auto Chess Player extension controls"]],
   },
 ];
+const featured = ["Rolebird", "Switchboard AI", "Orbfall"].map(name => projects.find(item => item.name === name)!);
 const file = (id: string) => `/images/side-projects/${id}.webp`;
 
 function PackageHighlight() {
@@ -153,13 +154,18 @@ function CommandDiagram() {
   );
 }
 
-function GalleryItem({project, open}: {project: Project; open: (project: Project, index: number) => void}) {
+function GalleryItem({project, open, highlight = false}: {
+  project: Project;
+  open: (project: Project, index: number) => void;
+  highlight?: boolean;
+}) {
+  const Title = highlight ? "h3" : "h4";
   const [active, setActive] = useState(0);
   const { screens, name, url } = project;
   const multiple = screens.length > 1;
   const entryX = useRef<number | null>(null);
   return (
-    <article className={styles.entry}>
+    <article className={styles.entry} data-category={project.category}>
       {screens.length ? (
         <button type="button" className={styles.preview} aria-haspopup="dialog" aria-label={name}
           onClick={() => open(project, active)}
@@ -184,9 +190,9 @@ function GalleryItem({project, open}: {project: Project; open: (project: Project
           </span>}
         </button>
       ) : <CommandDiagram/>}
-      <h4>{url ? <a aria-label={`Open ${name}`} href={url} target="_blank" rel="noreferrer">
+      <Title className={styles.entryTitle}>{url ? <a aria-label={`Open ${name}`} href={url} target="_blank" rel="noreferrer">
         {name}<ArrowUpRight size={18} aria-hidden="true"/>
-      </a> : name}</h4>
+      </a> : name}</Title>
       <p>{project.summary}</p>
     </article>
   );
@@ -240,53 +246,94 @@ function Viewer({project, initial, close}: {project: Project; initial: number; c
 }
 
 export function SideProjects() {
+  const [expanded, setExpanded] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const [category, setCategory] = useState<Category>("All");
   const [query, setQuery] = useState("");
   const [viewer, setViewer] = useState<{ project: Project; index: number } | null>(null);
-  const visible = projects.filter(item =>
+  function open(project: Project, index: number) {
+    setViewer({ project, index });
+  }
+  function clearFilters() {
+    setQuery("");
+    setCategory("All");
+  }
+  const visible = expanded ? projects.filter(item =>
     (category === "All" || item.category === category) &&
     [item.name, item.category, item.summary, item.url].join(" ").toLowerCase().includes(query.trim().toLowerCase())
+  ) : featured;
+
+  function toggleGallery() {
+    clearFilters();
+    setExpanded(!expanded);
+    // The same control sits below the previews and above the full index.
+    requestAnimationFrame(() => {
+      const button = toggleRef.current;
+      if (!button) return;
+      button.focus({ preventScroll: true });
+      if (button.getBoundingClientRect().top < 0) {
+        button.closest("section")?.scrollIntoView({
+          block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+      }
+    });
+  }
+  const toggle = (
+    <button ref={toggleRef} type="button" className={styles.toggle} aria-expanded={expanded}
+      aria-controls="project-list" onClick={toggleGallery}>
+      {expanded ? "Show fewer" : `Show all ${projects.length} projects`}
+      <ChevronDown size={18} aria-hidden="true"/>
+    </button>
   );
 
   return (
     <section id="side-projects" className={styles.section} aria-labelledby="side-projects-title">
       <header>
         <div className={styles.kicker}>03 &nbsp; / &nbsp; Independent work</div>
-        <h2 id="side-projects-title">Side projects.</h2>
-      </header>
-      <div className={styles.toolbar}>
-        <div role="group" aria-label="Filter side projects" className={styles.filters}>
-          {(["All", ...groups] as const).map(label => {
-            const Icon = icons[label];
-            return <button key={label} data-category={label} type="button" aria-pressed={category === label}
-              onClick={() => setCategory(label)}>
-              <Icon size={17} aria-hidden="true"/>{label}
-              <sup aria-hidden="true">{label === "All" ? projects.length : projects.filter(p => p.category === label).length}</sup>
-            </button>;
-          })}
+        <div className={styles.heading}>
+          <h2 id="side-projects-title">Side projects.</h2>
+          {expanded && toggle}
         </div>
-        <label className={styles.search}>
-          <Search size={16} aria-hidden="true"/>
-          <input type="search" aria-label="Search side projects" placeholder="Search projects" value={query}
-            onChange={event => setQuery(event.target.value)}/>
-        </label>
-      </div>
-      <div role="status" className={styles.srOnly}>{visible.length} projects</div>
-      {!visible.length && <div className={styles.empty}>No matching projects. <button type="button" onClick={() => {
-        setQuery(""); setCategory("All");
-      }}>Clear filters</button></div>}
-      {groups.map(group => {
-        const items = visible.filter(p => p.category === group);
-        const Icon = icons[group];
-        return <div key={group} className={styles.shelf} data-shelf="" data-category={group} hidden={!items.length}
-          role="group" aria-label={group}>
-          <h3><Icon size={26} strokeWidth={1.7} aria-hidden="true"/>{group}</h3>
-          <div className={styles.grid}>
-            {items.map(item => item === webpilot ? <PackageHighlight key={item.name}/> :
-              <GalleryItem key={item.name} project={item} open={(project, index) => setViewer({project,index})}/>)}
+      </header>
+      <div id="project-list">
+        {expanded && <div className={styles.toolbar}>
+          <div role="group" aria-label="Filter side projects" className={styles.filters}>
+            {(["All", ...groups] as const).map(label => {
+              const Icon = icons[label];
+              return <button key={label} data-category={label} type="button" aria-pressed={category === label}
+                onClick={() => setCategory(label)}>
+                <Icon size={17} aria-hidden="true"/>{label}
+                <sup aria-hidden="true">{label === "All" ? projects.length : projects.filter(p => p.category === label).length}</sup>
+              </button>;
+            })}
           </div>
-        </div>;
-      })}
+          <label className={styles.search}>
+            <Search size={16} aria-hidden="true"/>
+            <input type="search" aria-label="Search side projects" placeholder="Search projects" value={query}
+              onChange={event => setQuery(event.target.value)}/>
+          </label>
+        </div>}
+        <div role="status" className={styles.srOnly}>{visible.length} projects</div>
+        {!visible.length && <div className={styles.empty}>No matching projects. <button type="button" onClick={clearFilters}>Clear filters</button></div>}
+        {!expanded && <div className={`${styles.shelf} ${styles.featured}`} data-shelf="">
+          <div className={styles.grid}>
+            {featured.map(item => <GalleryItem key={item.name} project={item} open={open} highlight/>)}
+          </div>
+        </div>}
+        {groups.map(group => {
+          const items = expanded ? visible.filter(p => p.category === group) : [];
+          const Icon = icons[group];
+          return <div key={group} className={styles.shelf} data-shelf="" data-category={group} hidden={!items.length}
+            role="group" aria-label={group}>
+            <h3><Icon size={26} strokeWidth={1.7} aria-hidden="true"/>{group}</h3>
+            <div className={styles.grid}>
+              {items.map(item => item === webpilot ? <PackageHighlight key={item.name}/> :
+                <GalleryItem key={item.name} project={item} open={open}/>)}
+            </div>
+          </div>;
+        })}
+      </div>
+      {!expanded && toggle}
       {viewer && <Viewer project={viewer.project} initial={viewer.index} close={() => setViewer(null)}/>}
     </section>
   );
