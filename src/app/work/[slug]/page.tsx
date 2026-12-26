@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { workStories, getWorkStory } from "@/lib/work-stories";
 import { narratives } from "@/content/work/narratives";
-import { siteConfig } from "@/lib/data";
+import { ArticleData } from "@/components/StructuredData";
 import { JournalFrame } from "@/components/Journal/JournalFrame";
 import { ComicReader } from "@/components/Journal/ComicReader";
 
@@ -27,8 +27,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const story = getWorkStory(slug);
   if (!story) return {};
-  const title = `${story.name}: ${story.heading} | Lucky Solanki`;
-  return pageMetadata({ title, description: story.introduction, path: `/work/${slug}`, card: slug, article: true });
+  return pageMetadata({
+    title: `${story.seoTitle} | Lucky Solanki`, description: story.summary,
+    path: `/work/${slug}`, card: slug, article: true,
+  });
 }
 export default async function WorkStoryPage({
   params,
@@ -230,24 +232,7 @@ export default async function WorkStoryPage({
               </div>
             </div>
           </div>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Article",
-                headline: story.heading,
-                description: story.introduction,
-                author: {
-                  "@type": "Person",
-                  name: "Lucky Solanki",
-                  url: siteConfig.url,
-                },
-                image: `${siteConfig.url}${story.image}`,
-                mainEntityOfPage: `${siteConfig.url}/work/${slug}`,
-              }).replace(/</g, "\\u003c"),
-            }}
-          />
+          <ArticleData path={`/work/${slug}`} headline={story.seoTitle} description={story.summary} image={story.image} />
         </article>
   );
   return (

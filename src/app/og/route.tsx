@@ -5,6 +5,7 @@ import { getWorkStory } from "@/lib/work-stories";
 
 export const runtime = "nodejs";
 const pages: Record<string, { heading: string; label: string }> = {
+  arcade: { heading: "Ship It!", label: "PLAYABLE ARCADE" },
   work: { heading: "The work behind the interface.", label: "ENGINEERING STORIES" },
   notes: { heading: "Technical comics.", label: "BLOGS" },
   ai: { heading: "AI tools. Human judgment.", label: "APPLIED AI / BLOGS" },

@@ -1,4 +1,11 @@
 .reader { width:min(100%,1100px,max(750px,116svh)); margin:auto; scroll-margin:14px; }
+/* Without scripting, the complete server-rendered article is the reader.
+   Blitzit supplies its own heading inside the case study. */
+:global(html.js) .fullText[data-collapsed="true"],
+:global(html:not(.js)) .reader .book,
+:global(html:not(.js)) .reader .controls,
+:global(html:not(.js)) .reader .heading a,
+:global(html:not(.js)) .reader[data-issue="blitzit"] .heading h1 { display:none; }
 .heading,.controls {
   display:flex;
   align-items:center;

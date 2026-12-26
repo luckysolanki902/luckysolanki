@@ -136,7 +136,6 @@ export function ProjectShowcase() {
                 <ProjectPreview
                   src={item.image}
                   alt={item.name + " product interface"}
-                  eager={active === i}
                 />
               )}
               <button

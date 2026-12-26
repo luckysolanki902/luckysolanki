@@ -1,31 +1,22 @@
 import { DAY_START, NIGHT_START } from "@/lib/theme";
-import { shareImage, shareAlt } from "@/lib/seo";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { PortfolioAudioProvider } from "@/components/GamePortfolio/usePortfolioAudio";
 import { Analytics } from "@vercel/analytics/next";
-import { siteConfig, socials } from "@/lib/data";
+import { siteConfig } from "@/lib/data";
 import "./globals.css";
-
-const display = Inter({
-  variable: "--font-quicksand",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  preload: false,
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
-  keywords: ["Lucky Solanki", "Backend Engineer", "AI Engineer", "Full Stack Developer", "MCP", "API Integrations", "TypeScript", "Node.js"],
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
   manifest: "/site.webmanifest",
@@ -40,130 +31,7 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-  alternates: {
-    canonical: siteConfig.url,
-  },
-  openGraph: {
-    title: siteConfig.title,
-    description:
-      siteConfig.description,
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    type: "website",
-    locale: "en_US",
-    images: [
-      {
-        url: shareImage,
-        width: 1200,
-        height: 630,
-        alt: shareAlt,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description:
-      siteConfig.description,
-    images: [{ url: shareImage, alt: shareAlt }],
-    creator: "@luckysolanki902",
-  },
   metadataBase: new URL(siteConfig.url),
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": `${siteConfig.url}/#person`,
-  image: `${siteConfig.url}${shareImage}`,
-  name: siteConfig.name,
-  jobTitle: "Backend & AI Engineer",
-  url: siteConfig.url,
-  email: socials.email,
-  sameAs: [
-    socials.github,
-    socials.linkedin,
-    socials.x,
-  ],
-  description: siteConfig.description,
-  worksFor: {
-    "@type": "Organization",
-    name: "Blitzit",
-    url: "https://www.blitzit.app",
-  },
-  knowsAbout: [
-    "Applied AI",
-    "Backend Architecture",
-    "Deployment",
-    "Product Infrastructure",
-    "AI Integrations",
-    "Workflow Automation",
-    "API Design",
-    "Queue Systems",
-    "Job Workers",
-    "Fastify",
-    "Node.js",
-    "AI Workflows",
-    "MCP Servers",
-    "API Integrations",
-    "Realtime Systems",
-    "Payments",
-    "Internal Tooling",
-    "Next.js",
-    "React",
-    "Node.js",
-    "MongoDB",
-    "Socket.IO",
-    "TypeScript",
-    "Agent Infrastructure",
-  ],
-  subjectOf: [
-    {
-      "@type": "SoftwareApplication",
-      name: "Spyll",
-      url: "https://spyll.in",
-      description:
-        "Anonymous social platform for college students in India. Built for verified campus communities.",
-      applicationCategory: "SocialNetworkingApplication",
-      operatingSystem: "Web, Android",
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "MaddyCustom",
-      url: "https://maddycustom.vercel.app",
-      description:
-        "E-commerce platform for custom vehicle wraps and stickers. 100K+ monthly users, ~$62.4K USD annual revenue.",
-      applicationCategory: "ShoppingApplication",
-      operatingSystem: "Web",
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "Blitzit",
-      url: "https://www.blitzit.app",
-      description:
-        "AI-powered task management with MCP-based AI-callable product tools and calendar integrations.",
-      applicationCategory: "ProductivityApplication",
-      operatingSystem: "Web, Mac",
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "Avana",
-      url: "https://avanaapp.ai/",
-      description:
-        "AI investment research platform for Bali real estate with multi-agent chat and realtime voice.",
-      applicationCategory: "FinanceApplication",
-      operatingSystem: "Web",
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "Dailicle",
-      url: "https://dailicle.com",
-      description:
-        "Weekly publication for deeply researched essays, built around a calm reading archive and subscriber delivery.",
-      applicationCategory: "NewsApplication",
-      operatingSystem: "Web",
-    },
-  ],
 };
 
 export default function RootLayout({
@@ -188,6 +56,15 @@ export default function RootLayout({
                   }
                 } catch (e) {}
                 document.documentElement.setAttribute('data-theme', theme);
+                // Request only the room visible on this visit, before hydration.
+                if (location.pathname === "/" || location.pathname === "/arcade") {
+                  var room = document.createElement("link");
+                  room.rel = "preload";
+                  room.as = "image";
+                  room.fetchPriority = "high";
+                  room.href = "/game/room-" + (theme === "dark" ? "night" : "day") + ".webp";
+                  document.head.appendChild(room);
+                }
                 // Signal CSS that JS is active, enables bot-safe animations
                 document.documentElement.classList.add('js');
               })();
@@ -195,17 +72,13 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${display.variable} ${inter.variable}`}>
+      <body className={inter.variable}>
         <ThemeProvider>
           <a href="#main-content" className="skip-link">
             Skip to content
           </a>
           <PortfolioAudioProvider>{children}</PortfolioAudioProvider>
         </ThemeProvider>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [jsonLd, { "@type": "WebSite", "@id": `${siteConfig.url}/#website`, url: siteConfig.url, name: siteConfig.name, description: siteConfig.description, inLanguage: "en", publisher: { "@id": `${siteConfig.url}/#person` } }] }) }}
-        />
         <Analytics />
       </body>
     </html>

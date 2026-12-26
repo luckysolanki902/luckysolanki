@@ -76,6 +76,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
   const theme = useThemeStore(state => state.theme);
   const [localPeriod, setLocalPeriod] = useState<Period>("day");
   const period = compact ? (theme === "dark" ? "night" : "day") : localPeriod;
+  const [initialLight, setInitialLight] = useState<Period | null>(null);
   const startX = compact ? 996 : 1120;
   const [clock, setClock] = useState("");
   const [started, setStarted] = useState(false);
@@ -311,7 +312,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       : periodAtHour(new Date().getHours());
     const sources = [
       `/game/room-${initialPeriod}.webp`,
-      "/game/sprites/boy-v2.png",
+      "/game/sprites/boy-room.webp",
     ];
     // Warm other lighting variants without delaying the first playable frame.
     const deferredRooms = (compact ? [] : periods)
@@ -336,6 +337,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
     )
       .then(() => {
         if (active) {
+          if (compact) setInitialLight(initialPeriod);
           readyRef.current = true;
           setReady(true);
         }
@@ -354,6 +356,14 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
       });
     };
   }, [compact]);
+  // Keep the first room visible until the visitor's requested lighting has
+  // decoded. After the first switch, both layers can crossfade instantly.
+  useEffect(() => {
+    if (!initialLight || initialLight === period) return;
+    const next = new window.Image();
+    next.src = `/game/room-${period}.webp`;
+    void next.decode().then(() => setInitialLight(null)).catch(() => {});
+  }, [initialLight, period]);
   useEffect(() => {
     if (phase === "open") heading.current?.focus({ preventScroll: true });
   }, [phase, section]);
@@ -747,8 +757,9 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
             {(compact ? ["day", "night"] : periods).map((p) => (
               <div
                 key={p}
-                className={`${styles.roomLayer} ${p === period ? styles.visibleLayer : ""}`}
-                style={{ backgroundImage: `url('/game/room-${p}.webp')` }}
+                className={`${styles.roomLayer} ${p === (initialLight ?? period) ? styles.visibleLayer : ""}`}
+                data-lighting={p}
+                style={{ backgroundImage: initialLight && p !== initialLight ? undefined : `url('/game/room-${p}.webp')` }}
               />
             ))}
             <div className={styles.monitorScreen} aria-hidden="true" />
@@ -765,6 +776,7 @@ export function GamePortfolio({ compact = false }: { compact?: boolean }) {
                 transform: `translate(${startX - SPRITES.width / 2}px, ${WORLD.floor - SPRITES.baseline}px)`,
               }}
               ref={actorEl}
+              role="img"
               aria-label="Lucky’s playable character"
               data-room-size={compact ? (roomGrown ? "full" : "small") : undefined}
             >

@@ -95,7 +95,7 @@ export function ComicReader({issue, children}: {issue: Issue; children: ReactNod
   const end = current + step >= pages.length;
   return (
     <>
-      <div className={styles.reader} id="comic">
+      <div className={styles.reader} id="comic" data-issue={issue}>
         <header className={styles.heading} id="article">
           <div>
             <div className={styles.issue}>Nº {note.number} &nbsp; / &nbsp; {note.kind} &nbsp; / &nbsp; <time dateTime={note.date}>{issueDate(note.date)}</time></div>
@@ -144,7 +144,7 @@ export function ComicReader({issue, children}: {issue: Issue; children: ReactNod
           </nav>
         </>}
       </div>
-      <div hidden={!full}>{children}</div>
+      <div className={styles.fullText} data-collapsed={!full}>{children}</div>
     </>
   );
 }

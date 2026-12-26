@@ -176,7 +176,7 @@
   top: 551px;
   width: 165px;
   height: 96px;
-  background: #171819 url("/images/projects/blitzit/board-clean.webp") center /
+  background: #171819 url("/game/monitor.webp") center /
     cover;
   border: 2px solid #222834;
   pointer-events: none;
@@ -227,7 +227,7 @@
 .sprite {
   width: 100%;
   height: 100%;
-  background-image: url("/game/sprites/boy-v2.png");
+  background-image: url("/game/sprites/boy-room.webp");
   background-size: 800% 500%;
   background-position: 0 0;
   background-repeat: no-repeat;
@@ -2270,6 +2270,26 @@
 /* Never paint an unscaled world or an unpositioned actor during hydration. */
 .app[data-ready="false"] .world { visibility:hidden; pointer-events:none; }
 .app[data-ready="false"] .roomLayer { transition:none; }
+/* Show the room before hydration, without downloading both times of day.
+   Match the initial camera in resize() until JS positions the game world. */
+:global(html[data-theme="dark"]) .compact[data-ready="false"] [data-lighting="day"],
+:global(html[data-theme="light"]) .compact[data-ready="false"] [data-lighting="night"] { display:none; }
+.compact .sceneZoom { container-type:size; }
+@supports (width: 1cqw) {
+  .compact[data-ready="false"] .roomLayer { visibility:visible; opacity:1; }
+  .compact .world:not([style]) {
+    --room-width:max(100cqw, calc(100cqh * 1920 / 1080), min(691.2px, calc(100cqw * 1920 / 920)));
+    --clearance:max(54px,12cqh);
+    width:var(--room-width);
+    height:auto;
+    aspect-ratio:1920/1080;
+    left:clamp(calc(100cqw - var(--room-width)), min(calc(50cqw - var(--room-width) * 996 / 1920), calc(100cqw - var(--room-width) * 1772 / 1920)), 0px);
+    top:min(0px, calc(100cqh - var(--clearance) - var(--room-width) * 873 / 1920));
+  }
+}
+@container (width < 680px) {
+  .compact .world:not([style]) { --clearance:max(60px,12cqh); }
+}
 .timeButton { cursor:default; }
 @media(min-width:701px){
  .intro{padding:24px;background:#fff4dceF;border:1px solid #a1977555;box-shadow:3px 3px 0 #293e3425;border-radius:3px}

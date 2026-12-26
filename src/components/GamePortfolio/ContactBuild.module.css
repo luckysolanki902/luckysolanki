@@ -5,6 +5,7 @@
   justify-self:end;
   user-select:none;
 }
+.scene:not([data-near]) .coder { display:none; }
 .coder {
   position:absolute;
   width:32%;

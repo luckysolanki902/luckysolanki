@@ -17,7 +17,6 @@ import { SmoothScroll } from "./SmoothScroll";
 import { TechStack } from "./TechStack";
 import { experience, socials } from "@/lib/data";
 import { issueDate, notes } from "@/components/Journal/issues";
-import { Panel } from "@/components/Journal/Panel";
 import styles from "./Portfolio.module.css";
 
 function XLogo({ size = 18 }: { size?: number }) {
@@ -63,7 +62,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
           {experience.map((job, i) => <details key={job.company} className={styles.job}>
             <summary>
               <span className={`${styles.jobLogo} ${i === 0 ? styles.transparentLogo : ""}`}>
-                <Image src={i === 0 ? "/icons/blitzit.png" : "/icons/maddycustom.ico"} width={32} height={32} alt="" unoptimized/>
+                <Image src={i === 0 ? "/icons/blitzit-job.webp" : "/icons/maddycustom-job.webp"} width={32} height={32} alt="" unoptimized/>
               </span>
               <span className={styles.jobTitle}>
                 <strong>{job.company}{job.current && <em>Now</em>}</strong>
@@ -138,7 +137,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
           {notes.map(note => (
             <li key={note.slug}>
               <Link href={note.href}>
-                <span className={styles.thumbnail}><Panel issue={note.slug} index={0}/></span>
+                <span className={styles.thumbnail}><Image src={`/images/notes/${note.slug}-cover.webp`} fill unoptimized alt=""/></span>
                 <h3>{note.title}</h3>
                 <time dateTime={note.date}>{issueDate(note.date)}</time>
                 <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true"/>
@@ -157,7 +156,7 @@ export function Portfolio({ testimonials = [] }: { testimonials?: PublicTestimon
         </div>
         <ContactBuild/>
       </section>
-      <footer className={styles.footer}><span>© Lucky Solanki</span><div><a href={socials.github}><Github size={14}/> GitHub</a><a href={socials.linkedin}>LinkedIn ↗</a><a href={socials.x} aria-label="Lucky on X (@luckysolanki902)"><XLogo size={14}/> X</a><a href="/resume.pdf">Résumé ↗</a></div><a href="#top">Back to top <ArrowUp size={15}/></a></footer>
+      <footer className={styles.footer}><span>© Lucky Solanki · <Link href="/privacy" prefetch={false}>Privacy</Link></span><div><a href={socials.github}><Github size={14}/> GitHub</a><a href={socials.linkedin}>LinkedIn ↗</a><a href={socials.x} aria-label="Lucky on X (@luckysolanki902)"><XLogo size={14}/> X</a><a href="/resume.pdf">Résumé ↗</a></div><a href="#top">Back to top <ArrowUp size={15}/></a></footer>
     </main>
     </NpmProvider>
   </div>;

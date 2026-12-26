@@ -12,6 +12,8 @@ export interface WorkStory {
   role: string;
   period: string;
   heading: string;
+  seoTitle: string;
+  summary: string;
   introduction: string;
   ownership: string;
   image: string;
@@ -23,6 +25,8 @@ export interface WorkStory {
 export const workStories: WorkStory[] = [
   {
     slug: "blitzit", name: "Blitzit", role: "Core Backend Developer & AI Engineer", period: "Nov 2025 to present",
+    seoTitle: "Building the backend at Blitzit",
+    summary: "How I built the Blitzit 3.0 backend with 12 integrations, two-way sync, 70+ MCP tools and a way to undo AI actions without overwriting later edits.",
     heading: "Blitzit 3.0, from the backend up.",
     introduction: "I designed and built Blitzit 3.0’s entire backend from scratch, then built the AI and integrations on top of it. One foundation for tasks, shared work, connected tools, and an assistant that can act.",
     ownership: "I owned the backend from the first Fastify server and database models to the modular architecture, typed event bus, API and worker roles, authentication, billing, and migration. That foundation now connects 12 providers, shared AI tools, and realtime collaboration. My latest work brings it into Blitzy’s voice experience, custom wake word, and interactive orb.",
@@ -46,6 +50,8 @@ export const workStories: WorkStory[] = [
   },
   {
     slug:"maddycustom",name:"MaddyCustom",role:"Co-founder & Lead Full-Stack Developer & AI Engineer",period:"Dec 2022 to Feb 2026",
+    seoTitle: "Building MaddyCustom’s commerce platform",
+    summary: "How I built MaddyCustom’s storefront, checkout and fulfillment tools in Next.js and MongoDB for a store that reached 100K+ monthly users.",
     heading:"From a custom design to a delivered order.",
     introduction:"I co-founded MaddyCustom and built its original commerce platform from scratch in code. I wrote the storefront, backend business logic, admin tools, and AI assistant. This was a custom Next.js and MongoDB product, not a Shopify store.",
     ownership:"I wrote the application logic across the customer journey and the team’s operations: catalogue and variants, search, cart, offers, checkout, payment verification, orders, production files, inventory, shipping, analytics, and the shopping assistant. The storefront and separate admin app were built together around the way this business worked.",

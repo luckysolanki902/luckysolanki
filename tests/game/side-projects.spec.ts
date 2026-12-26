@@ -19,6 +19,7 @@ test("project loading, recovery and cached switching", async ({page}) => {
   });
   await page.goto("/", {waitUntil:"domcontentloaded"});
   const projects = page.locator("#projects");
+  await projects.scrollIntoViewIfNeeded();
   // Let the initial preview hydrate before selecting a slide. The retry has a new query string.
   await expect(projects.getByAltText("Avana product interface")).toHaveCSS("opacity","1");
   await projects.getByRole("button", {name:"AutoRemov",exact:true}).click();

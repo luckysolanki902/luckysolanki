@@ -4,6 +4,7 @@
    No drama. Just the sequence of decisions that led here.
    ============================================================ */
 
+import { ArticleData } from "@/components/StructuredData";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ComicReader } from "@/components/Journal/ComicReader";
@@ -11,7 +12,15 @@ import styles from "../story.module.css";
 
 export const dynamic = "force-static";
 
-export const metadata = pageMetadata({ title: "How I got into software | Lucky Solanki", description: "From a Unity game and mechanical engineering to co-founding MaddyCustom and building backend and AI systems.", path: "/stories/journey", card: "journey", article: true });
+const story = {
+  headline: "How I got into software",
+  description: "How a Unity game and a bike-wrap business took me from mechanical engineering to building MaddyCustom and working on backend and AI systems.",
+  path: "/stories/journey",
+  image: "/images/notes/journey-anime.webp",
+};
+export const metadata = pageMetadata({
+  title: `${story.headline} | Lucky Solanki`, description: story.description, path: story.path, card: "journey", article: true,
+});
 
 import { journeyChapters as chapters } from "@/lib/journey";
 
@@ -19,13 +28,13 @@ export default function JourneyPage() {
   return (
     <ComicReader issue="journey">
     <article className={styles.page}>
+      <ArticleData {...story} />
       <div className={styles.container}>
         {/* Header */}
         <header className={styles.header}>
           <p className={styles.lede}>
-            The short version: Mechanical Engineering degree, self-taught
-            software path, several years building a revenue-bearing product,
-            then into full-time product engineering.
+            I studied mechanical engineering and taught myself to code by building a game.
+            When our bike-wrap business needed a storefront, I built that too.
           </p>
         </header>
 
@@ -56,9 +65,8 @@ export default function JourneyPage() {
         {/* Closing note */}
         <footer className={styles.closing}>
           <p>
-            The path was not linear, but it gave me a useful mix of product
-            judgment, technical range, and ownership. That is still the value I
-            bring.
+            I still make games. In the <Link href="/arcade" prefetch={false} style={{ textDecoration: "underline" }}>portfolio arcade</Link>,
+            the thing you have to outrun is a growing backlog.
           </p>
           <Link href="/stories/ai" className={styles.nextLink}>
             How I use AI in practice →

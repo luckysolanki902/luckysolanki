@@ -13,6 +13,12 @@
   cursor: pointer;
 }
 .bricks button:disabled { opacity: 1; }
+/* Keep the three targets joined and the collision edge at the same height.
+   At 320px wide the room scales to 0.313, so each tile needs 80 world pixels. */
+@media (max-width: 840px) {
+  .bricks { scale: 1.25; transform-origin: center bottom; }
+  .mushroom { scale: 1.125; transform-origin: center bottom; }
+}
 .brickTile, .bonusTile, .spentTile {
   display: block;
   width: 64px;

@@ -3,6 +3,7 @@
    Tone: practical, sober, specific. One voice, no tool ranking.
    ============================================================ */
 
+import { ArticleData } from "@/components/StructuredData";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ComicReader } from "@/components/Journal/ComicReader";
@@ -10,12 +11,21 @@ import styles from "../story.module.css";
 
 export const dynamic = "force-static";
 
-export const metadata = pageMetadata({ title: "How I use AI in practice | Lucky Solanki", description: "Where AI tools help in software development, where they fall short, and why engineering judgment still matters.", path: "/stories/ai", card: "ai", article: true });
+const story = {
+  headline: "Working with AI in software development",
+  description: "How I use AI agents to build software, review their changes and test the edge cases that matter in production.",
+  path: "/stories/ai",
+  image: "/images/notes/ai-anime.webp",
+};
+export const metadata = pageMetadata({
+  title: `${story.headline} | Lucky Solanki`, description: story.description, path: story.path, card: "ai", article: true,
+});
 
 export default function AIPage() {
   return (
     <ComicReader issue="ai">
     <article className={styles.page}>
+      <ArticleData {...story} />
       <div className={styles.container}>
         <header className={styles.header}>
           <p className={styles.lede}>

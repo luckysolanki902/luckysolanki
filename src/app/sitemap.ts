@@ -1,36 +1,12 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/lib/data";
 import { workStories } from "@/lib/work-stories";
-
-const BASE_URL = "https://www.luckysolanki.com";
+import { notes } from "@/components/Journal/issues";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: `${BASE_URL}/blog`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
-    {
-      url: BASE_URL,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${BASE_URL}/stories/journey`,
-      changeFrequency: "yearly",
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/stories/ai`,
-      changeFrequency: "yearly",
-      priority: 0.7,
-    },
-    {
-      url: `${BASE_URL}/work`,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    ...workStories.map((post) => ({
-      url: `${BASE_URL}/work/${post.slug}`,
-      changeFrequency: "yearly" as const,
-      priority: 0.75,
-    })),
-  ];
+  const paths = new Set([
+    "/", "/work", ...workStories.map(story => `/work/${story.slug}`),
+    "/blog", ...notes.map(note => note.href), "/arcade", "/privacy",
+  ]);
+  return Array.from(paths, path => ({ url: new URL(path, siteConfig.url).href }));
 }

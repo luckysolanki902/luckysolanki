@@ -37,7 +37,7 @@ export const siteConfig = {
   title:
     "Lucky Solanki | Backend & AI Engineer",
   description:
-    "I build the hard parts of product software. Backend & AI engineer building recoverable integrations, realtime systems and AI agents.",
+    "Lucky Solanki is a backend and AI engineer at Blitzit. Explore his work on AI agents, MCP tools, real-time sync and the commerce platform he built at MaddyCustom.",
   url: "https://www.luckysolanki.com",
 } as const;
 

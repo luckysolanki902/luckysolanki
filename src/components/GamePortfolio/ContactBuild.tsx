@@ -76,6 +76,13 @@ export function ContactBuild() {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     flight.current = letterMotion(svg, canvas.current!);
     const stop = () => flight.current?.clear();
+    // The character shares the arcade's large sprite sheet. Fetch it on approach.
+    const warm = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      element.dataset.near = "";
+      observer.disconnect();
+    }, { rootMargin: "900px 0px" });
+    warm.observe(element);
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio >= .3 && !element.dataset.entered) {
         element.dataset.entered = "true";
@@ -101,6 +108,7 @@ export function ContactBuild() {
     resize.observe(svg);
     if (document.fonts.status === "loading") void document.fonts.ready.then(layout);
     return () => {
+      warm.disconnect();
       observer.disconnect();
       resize.disconnect();
       motion.removeEventListener("change", stop);
