@@ -7,6 +7,7 @@ import {
   LayoutGrid, PanelsTopLeft, Search, Terminal, X,
 } from "lucide-react";
 import { ProjectPreview } from "./ProjectPreview";
+import { WebpilotDownloads } from "./WebpilotDownloads";
 import styles from "./SideProjects.module.css";
 
 const github = "https://github.com/luckysolanki902/";
@@ -127,13 +128,7 @@ function PackageHighlight() {
           <a href={github + "webpilot"} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15}/></a>
         </div>
       </div>
-      <figure>
-        <figcaption><strong>577</strong><span>npm downloads<small>Through Dec 24, 2026</small></span></figcaption>
-        <div className={styles.graph}>
-          <Image src="/images/side-projects/webpilot-downloads.png" width={458} height={158}
-            unoptimized alt="webpilot-cli download history on npm, with an early spike in downloads"/>
-        </div>
-      </figure>
+      <WebpilotDownloads/>
     </article>
   );
 }

@@ -60,6 +60,12 @@ test("three featured previews expand to a searchable index and collapse without 
 });
 
 test("the project index groups games, apps and tools and finds Ghostplay by name", async ({page}) => {
+  const downloads = Array.from({ length: 365 }, (_, day) =>
+    day === 250 ? 82 : day % 7 >= 5 ? 1 : 3 + day % 6
+  );
+  await page.route("**/api/webpilot-downloads", route => route.fulfill({
+    json: { start: "2025-05-12", end: "2026-05-11", downloads },
+  }));
   await page.goto("/#side-projects");
   await page.getByRole("button", {name:"Show all 12 projects"}).click();
   const section = page.locator("#side-projects");
@@ -78,12 +84,48 @@ test("the project index groups games, apps and tools and finds Ghostplay by name
   await section.getByRole("button",{name:"Tools",exact:true}).click();
   await expect(cards).toHaveCount(5);
   await expect(section.getByRole("link",{name:"Open CmdJet"})).toHaveAttribute("href","https://github.com/luckysolanki902/cmdjet");
-  await expect(section.getByRole("figure")).toContainText("577");
+  const webpilot = section.locator("article#webpilot-cli");
+  await webpilot.scrollIntoViewIfNeeded();
+  const figure = webpilot.getByRole("figure");
+  const total = downloads.reduce((sum, count) => sum + count, 0);
+  await expect(figure).toContainText(total.toLocaleString("en-US"));
+  await expect(figure).toContainText(/through May 11, 2026/i);
+  const chart = figure.getByRole("img", { name: /weekly.*downloads/i });
+  await expect(chart).toBeVisible();
+  await expect(chart.locator('path[fill="none"]')).toHaveAttribute("d", /^M.+L/);
+  const weeks = figure.getByRole("slider", {name: /weekly npm downloads/i});
+  await weeks.press("Home");
+  await expect(weeks).toHaveAttribute("aria-valuetext", /May 12, 2025.*3 downloads$/);
+  await weeks.press("End");
+  const lastWeek = downloads.slice(-7).reduce((sum, count) => sum + count, 0);
+  await expect(weeks).toHaveAttribute("aria-valuetext", new RegExp(`${lastWeek} downloads$`));
   await search.fill("decko");
   await section.getByText("Clear filters").click();
   await section.getByRole("button",{name:"Apps",exact:true}).click();
   await expect(cards).toHaveCount(4);
   await expect(section.getByRole("link",{name:"Open Decko"})).toHaveAttribute("href","https://decko.vercel.app/");
+});
+
+test("webpilot keeps its install command available when npm statistics fail", async ({page}) => {
+  await page.route("**/api/webpilot-downloads", route => route.fulfill({
+    status: 503, json: { unavailable: true },
+  }));
+  await page.addInitScript(() => {
+    let clipboard = "";
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: async (text: string) => { clipboard = text; },
+      readText: async () => clipboard,
+    } });
+  });
+  await page.goto("/#side-projects");
+  await page.getByRole("button", {name:"Show all 12 projects"}).click();
+  const webpilot = page.locator("article#webpilot-cli");
+  await webpilot.scrollIntoViewIfNeeded();
+  await expect(webpilot).toContainText(/unavailable/i);
+  await expect(webpilot.locator("figure")).not.toContainText(/\d/);
+  await expect(webpilot.locator("figure img, figure svg[role=img]")).toHaveCount(0);
+  await webpilot.getByRole("button", {name:"Copy install command"}).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("npm i webpilot-cli");
 });
 
 test("screenshot gallery wraps and returns keyboard focus", async ({page}) => {

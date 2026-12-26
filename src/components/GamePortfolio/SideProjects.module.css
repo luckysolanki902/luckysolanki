@@ -189,13 +189,32 @@
 .commands button:hover { border-color: var(--tools); }
 .commands a { gap: 4px; min-height: 40px; }
 .package figure { min-width: 0; }
-.package figcaption { gap: 16px; font-size: 15px; line-height: 1.45; letter-spacing: -.02em; }
+.package figcaption { flex-wrap: wrap; gap: 6px 16px; font-size: 15px; line-height: 1.45; letter-spacing: -.02em; }
+.package figcaption > span { flex: 1 0 120px; text-wrap: balance; }
 .package strong { font-size: clamp(56px,6vw,96px); font-weight: 450; letter-spacing: -.035em; line-height: 1; }
 .package small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
-.graph { overflow: hidden; margin-top: 16px; mix-blend-mode: screen; }
-.graph img { width: 118%; max-width: none; height: auto; margin: -14% 0 -4% -10%; filter: invert(1) hue-rotate(180deg); }
-:global([data-theme="light"]) .graph { mix-blend-mode: multiply; }
-:global([data-theme="light"]) .graph img { filter: none; }
+.package .downloadStatus { min-height: 160px; color: var(--muted); }
+.graph { position: relative; margin-top: 16px; color: var(--tools); }
+.graph svg { display: block; width: 100%; }
+.graph input {
+  position: absolute;
+  inset: 0 1% 20px;
+  width: 98%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+}
+.graph:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.graph > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 20px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.graph b { color: var(--tools); font-weight: 550; white-space: nowrap; }
 .empty { margin-top: 38px; }
 .empty button { text-decoration: underline; text-underline-offset: 4px; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
